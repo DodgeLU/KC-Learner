@@ -37,6 +37,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Iterable
 
+from optional_dependencies import requires_pykt
+
 from kclearner.data.algebra2005_canonical import (
     TEMPORAL_METADATA_NAME,
     TEMPORAL_METADATA_VERSION,
@@ -417,6 +419,7 @@ class StagingReaderRoleRefusalTests(unittest.TestCase):
 # 3. the adapter's temporal contract
 # ----------------------------------------------------------------------
 
+@requires_pykt
 class AdapterTemporalContractTests(unittest.TestCase):
     """The adapter honours the declared authoritative temporal field."""
 

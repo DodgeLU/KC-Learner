@@ -31,7 +31,13 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-import torch
+
+from optional_dependencies import TORCH_SKIP_REASON, module_present
+
+if module_present("torch"):
+    import torch
+else:  # torch is an optional extra; the parity harness needs it.
+    torch = None
 
 _HARNESS_PATH = Path(__file__).with_name("pykt_q_parity_harness.py")
 _HARNESS_SPEC = importlib.util.spec_from_file_location(
@@ -163,6 +169,7 @@ def _independent_kc_mean(
     return weight[ids].detach().mean(dim=0)
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class DKTQCRepresentationTests(unittest.TestCase):
     """Task A: the DKT-QC representation extension."""
 
@@ -398,6 +405,7 @@ class DKTQCRepresentationTests(unittest.TestCase):
             )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class DKVMNQCRepresentationTests(unittest.TestCase):
     """Task B: the DKVMN-QC representation extension."""
 
@@ -512,6 +520,7 @@ class DKVMNQCRepresentationTests(unittest.TestCase):
         self.assertGreater(_max_abs(correct, wrong_first), ATOL)
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class MultiRowBundleTests(unittest.TestCase):
     """Task C1: the multi-row bundle execution boundary."""
 
@@ -670,6 +679,7 @@ class MultiRowBundleTests(unittest.TestCase):
             )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class NeuralOovAndMaskTests(unittest.TestCase):
     """Task C2: the neural OOV rule and the metric-mask separation."""
 
@@ -784,6 +794,7 @@ class NeuralOovAndMaskTests(unittest.TestCase):
             self.assertFalse(behavior.updates_learner_state)
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class NeuralCheckpointRestoreTests(unittest.TestCase):
     """Task C3: what the neural checkpoint actually restores."""
 

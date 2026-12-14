@@ -28,7 +28,12 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
-import torch
+from optional_dependencies import TORCH_SKIP_REASON, module_present
+
+if module_present("torch"):
+    import torch
+else:  # torch is an optional extra; these bounded-block tests need it.
+    torch = None
 
 from kclearner.data.schema import Interaction
 from kclearner.experiments.akt_adapter import (
@@ -107,6 +112,7 @@ def _rows(count: int, *, learner: str = "L1", start: float = 100.0) -> list[AKTR
     ]
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class BlockBoundTests(unittest.TestCase):
     """A learner's rows are placed in bounded forward blocks."""
 
@@ -162,6 +168,7 @@ class BlockBoundTests(unittest.TestCase):
         )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class BlockBoundCausalityTests(unittest.TestCase):
     """The bound does not weaken the causal contract."""
 
@@ -280,6 +287,7 @@ class BlockBoundCausalityTests(unittest.TestCase):
                 )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class BlockBoundEquivalenceTests(unittest.TestCase):
     """The bound is inert when the rows already fit into one block."""
 

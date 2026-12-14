@@ -47,6 +47,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence
 
+from optional_dependencies import requires_pykt, requires_torch
+
 from kclearner.data.schema import Interaction
 from kclearner.experiments.akt_adapter import (
     AKTAdapterError,
@@ -265,6 +267,7 @@ def _frozen_model_copy(adapter: AKTBundleAdapter) -> dict[str, Any]:
 class ModelLifecycleTests(unittest.TestCase):
     """1-10: initialization, tensors, forward, loss, backward, update."""
 
+    @requires_pykt
     def test_1_model_initialization_uses_the_installed_pykt_akt(self) -> None:
         import torch
         from pykt.models.akt import AKT as InstalledAKT
@@ -317,6 +320,7 @@ class ModelLifecycleTests(unittest.TestCase):
             AKTBundleAdapter(_config(kc_input_mode="whatever"))
         self.assertIn("kc_input_mode", str(caught.exception))
 
+    @requires_torch
     def test_3_input_tensor_construction_has_the_declared_dimensions(self) -> None:
         import torch
 
@@ -338,6 +342,7 @@ class ModelLifecycleTests(unittest.TestCase):
             # The response slot holds one of the two AKT response tokens.
             self.assertTrue(all(0 <= value <= 1 for value in t[0].tolist()))
 
+    @requires_torch
     def test_3_the_input_tensor_positions_match_the_rows(self) -> None:
         adapter = AKTBundleAdapter(_config())
         tensors = adapter.build_input_tensors(_train_rows())
@@ -346,6 +351,7 @@ class ModelLifecycleTests(unittest.TestCase):
         for entry in tensors:
             self.assertEqual(len(entry["positions"]), len(entry["row_ids"]))
 
+    @requires_pykt
     def test_4_forward_propagation_produces_finite_probabilities(self) -> None:
         import torch
 
@@ -363,6 +369,7 @@ class ModelLifecycleTests(unittest.TestCase):
         self.assertTrue(bool(((preds >= 0.0) & (preds <= 1.0)).all()))
         self.assertIsInstance(reg, torch.Tensor)
 
+    @requires_pykt
     def test_5_loss_calculation_is_finite(self) -> None:
         import torch
 
@@ -381,6 +388,7 @@ class ModelLifecycleTests(unittest.TestCase):
         self.assertTrue(torch.isfinite(loss))
         self.assertGreaterEqual(float(loss.detach()), 0.0)
 
+    @requires_pykt
     def test_6_backpropagation_reaches_the_parameters(self) -> None:
         import torch
 
@@ -405,6 +413,7 @@ class ModelLifecycleTests(unittest.TestCase):
             any(g is not None and float(g.detach().abs().sum()) > 0.0 for g in gradients)
         )
 
+    @requires_pykt
     def test_7_optimizer_update_changes_the_parameters(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -419,6 +428,7 @@ class ModelLifecycleTests(unittest.TestCase):
         second = adapter.parameter_digest()
         self.assertNotEqual(first, second)
 
+    @requires_pykt
     def test_10_model_state_management_round_trips_through_a_checkpoint(self) -> None:
         import torch
 
@@ -454,6 +464,7 @@ class ModelLifecycleTests(unittest.TestCase):
                     torch.allclose(original[name], recovered[name]), name
                 )
 
+    @requires_pykt
     def test_10_a_checkpoint_with_a_different_temporal_field_is_refused(self) -> None:
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "checkpoint.json"
@@ -515,6 +526,7 @@ class CompositeKCRepresentationTests(unittest.TestCase):
         with self.assertRaises(AKTAdapterError):
             AKTBundleAdapter(_config(composite_vocabulary=[[1, 1]]))
 
+    @requires_pykt
     def test_4_a_multi_kc_interaction_is_one_response_target(self) -> None:
         adapter = AKTBundleAdapter(_config())
         rows = [
@@ -527,6 +539,7 @@ class CompositeKCRepresentationTests(unittest.TestCase):
             [item[0] for item in output], ["L1:0", "L1:1"]
         )
 
+    @requires_pykt
     def test_4_a_multi_kc_interaction_is_not_expanded_into_several_labels(self) -> None:
         adapter = AKTBundleAdapter(_config())
         rows = [
@@ -579,6 +592,7 @@ class CompositeKCRepresentationTests(unittest.TestCase):
         row = _interaction(interaction_id="A", kc_ids=(1,))
         self.assertEqual(adapter._concept_index(row), 1)
 
+    @requires_torch
     def test_item_identity_and_kc_identity_stay_separate(self) -> None:
         adapter = AKTBundleAdapter(_config())
         tensors = adapter.build_input_tensors(
@@ -672,6 +686,7 @@ class CompositeKCRepresentationTests(unittest.TestCase):
 class ValidationLifecycleTests(unittest.TestCase):
     """11-14: validation, next-response prediction, probability range."""
 
+    @requires_pykt
     def test_11_validation_does_not_update_the_parameters(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -688,6 +703,7 @@ class ValidationLifecycleTests(unittest.TestCase):
         predict = inspect.getsource(AKTBundleAdapter.predict_next)
         self.assertNotIn("optim", predict)
 
+    @requires_pykt
     def test_12_next_response_prediction_returns_one_probability_per_row(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -697,6 +713,7 @@ class ValidationLifecycleTests(unittest.TestCase):
             [item[0] for item in output], ["L1:3", "L1:4", "L1:5"]
         )
 
+    @requires_pykt
     def test_12_the_next_response_prediction_does_not_commit_the_response(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -704,6 +721,7 @@ class ValidationLifecycleTests(unittest.TestCase):
         adapter.predict_next(_valid_rows())
         self.assertEqual(len(adapter._context["L1"]), before)
 
+    @requires_pykt
     def test_13_probabilities_are_finite_and_in_the_unit_interval(self) -> None:
         adapter = AKTBundleAdapter(_config())
         train_output = adapter.train(_train_rows())
@@ -714,6 +732,7 @@ class ValidationLifecycleTests(unittest.TestCase):
             self.assertGreaterEqual(probability, 0.0)
             self.assertLessEqual(probability, 1.0)
 
+    @requires_pykt
     def test_14_prediction_and_label_alignment_is_one_to_one(self) -> None:
         adapter = AKTBundleAdapter(_config())
         train_output = adapter.train(_train_rows())
@@ -726,6 +745,7 @@ class ValidationLifecycleTests(unittest.TestCase):
             ["L1:0", "L1:1", "L1:2", "L1:3", "L1:4", "L1:5", "L1:6"],
         )
 
+    @requires_pykt
     def test_14_the_traversal_follows_the_declared_traversal(self) -> None:
         adapter = AKTBundleAdapter(_config())
         self.assertEqual(adapter.traversal_id, "recorded_split_order")
@@ -752,6 +772,7 @@ class TemporalContractTests(unittest.TestCase):
             "none",
         )
 
+    @requires_pykt
     def test_17_a_row_without_the_declared_field_is_a_validation_error(self) -> None:
         """The adapter does not fall back to ``timestamp``."""
 
@@ -761,6 +782,7 @@ class TemporalContractTests(unittest.TestCase):
             adapter.train([plain])
         self.assertIn("does not fall back to 'timestamp'", str(caught.exception))
 
+    @requires_pykt
     def test_17_the_timestamp_field_can_be_declared_explicitly(self) -> None:
         adapter = AKTBundleAdapter(
             _config(
@@ -789,6 +811,7 @@ class TemporalContractTests(unittest.TestCase):
         output = adapter.train(rows)
         self.assertEqual(len(output), 1)
 
+    @requires_pykt
     def test_15_equal_time_responses_do_not_leak_into_each_other(self) -> None:
         """A tie sibling's observed response must not move its prediction."""
 
@@ -814,6 +837,7 @@ class TemporalContractTests(unittest.TestCase):
         self.assertAlmostEqual(base["L1:3"], altered["L1:3"], places=12)
         self.assertAlmostEqual(base["L1:4"], altered["L1:4"], places=12)
 
+    @requires_pykt
     def test_15_the_tie_group_members_share_one_masked_forward_pass(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -831,6 +855,7 @@ class TemporalContractTests(unittest.TestCase):
         self.assertEqual(tie_t[3:], [1, 1])
         self.assertEqual(adapter.tie_group_count, 1)
 
+    @requires_pykt
     def test_15_the_tie_masking_is_confined_to_the_group(self) -> None:
         """A row after the tie group legitimately sees the group."""
 
@@ -856,6 +881,7 @@ class TemporalContractTests(unittest.TestCase):
         )
         self.assertNotAlmostEqual(base, altered, places=12)
 
+    @requires_pykt
     def test_16_a_future_response_does_not_change_an_earlier_prediction(self) -> None:
         def _run(valid_rows: Sequence[AKTRow]) -> dict[str, float]:
             adapter = AKTBundleAdapter(_config())
@@ -880,6 +906,7 @@ class TemporalContractTests(unittest.TestCase):
         self.assertAlmostEqual(base["L1:3"], altered["L1:3"], places=12)
         self.assertAlmostEqual(base["L1:4"], altered["L1:4"], places=12)
 
+    @requires_pykt
     def test_16_a_row_does_not_observe_its_own_response(self) -> None:
         adapter = AKTBundleAdapter(_config())
         adapter.train(_train_rows())
@@ -914,6 +941,7 @@ class TemporalContractTests(unittest.TestCase):
         )
         self.assertAlmostEqual(base, altered, places=12)
 
+    @requires_pykt
     def test_the_bundle_id_is_not_used_for_grouping(self) -> None:
         """Two rows with the same ``bundle_id`` but different times are not a tie."""
 
@@ -936,6 +964,7 @@ class TemporalContractTests(unittest.TestCase):
         row = _row(interaction_id="L1:0")
         self.assertEqual(row.bundle_id, row.interaction_id)
 
+    @requires_pykt
     def test_a_row_without_a_temporal_value_is_excluded_and_counted(self) -> None:
         adapter = AKTBundleAdapter(_config())
         rows = [
@@ -953,6 +982,7 @@ class TemporalContractTests(unittest.TestCase):
 class ReproducibilityTests(unittest.TestCase):
     """18: a reproducible synthetic execution."""
 
+    @requires_pykt
     def test_18_two_runs_produce_the_same_probabilities(self) -> None:
         def _run() -> list[tuple[str, float]]:
             adapter = AKTBundleAdapter(_config())
@@ -967,6 +997,7 @@ class ReproducibilityTests(unittest.TestCase):
             self.assertEqual(left_id, right_id)
             self.assertAlmostEqual(left_p, right_p, places=12)
 
+    @requires_pykt
     def test_18_the_parameter_digest_is_reproducible(self) -> None:
         first = AKTBundleAdapter(_config())
         first.train(_train_rows())
@@ -974,6 +1005,7 @@ class ReproducibilityTests(unittest.TestCase):
         second.train(_train_rows())
         self.assertEqual(first.parameter_digest(), second.parameter_digest())
 
+    @requires_pykt
     def test_18_the_implementation_fingerprint_is_reproducible(self) -> None:
         first = AKTBundleAdapter(_config())
         second = AKTBundleAdapter(_config())
@@ -981,6 +1013,7 @@ class ReproducibilityTests(unittest.TestCase):
             first.implementation_fingerprint(), second.implementation_fingerprint()
         )
 
+    @requires_pykt
     def test_18_the_checkpoint_bytes_are_stable_across_a_replay(self) -> None:
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "checkpoint.json"
@@ -1011,6 +1044,7 @@ class CpuExecutionUnderCudaPyTorchTests(unittest.TestCase):
     no CUDA tensor, and run in any environment.
     """
 
+    @requires_pykt
     def test_the_scoped_override_pins_pykt_to_cpu(self) -> None:
         import pykt.models.akt as akt_module
 
@@ -1019,6 +1053,7 @@ class CpuExecutionUnderCudaPyTorchTests(unittest.TestCase):
         with _pykt_cpu_device():
             self.assertEqual(str(akt_module.device), "cpu")
 
+    @requires_pykt
     def test_the_forward_pass_keeps_every_tensor_on_cpu(self) -> None:
         import torch
 
@@ -1033,6 +1068,7 @@ class CpuExecutionUnderCudaPyTorchTests(unittest.TestCase):
                 if isinstance(tensor, torch.Tensor):
                     self.assertFalse(tensor.is_cuda)
 
+    @requires_pykt
     def test_the_override_is_restored_after_the_forward_pass(self) -> None:
         import pykt.models.akt as akt_module
 
@@ -1046,6 +1082,7 @@ class CpuExecutionUnderCudaPyTorchTests(unittest.TestCase):
         finally:
             akt_module.device = previous
 
+    @requires_pykt
     def test_the_override_is_restored_when_the_forward_pass_raises(self) -> None:
         import pykt.models.akt as akt_module
 

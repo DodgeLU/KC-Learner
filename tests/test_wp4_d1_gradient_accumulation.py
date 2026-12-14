@@ -36,6 +36,8 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from unittest.mock import patch
 
+from optional_dependencies import requires_pykt
+
 from kclearner.data.schema import Interaction
 from kclearner.experiments.akt_adapter import (
     AKTAdapterError,
@@ -174,6 +176,7 @@ class _RecordingAdapter(AKTBundleAdapter):
 # 1. the schedule
 # ----------------------------------------------------------------------
 
+@requires_pykt
 class GradientAccumulationScheduleTests(unittest.TestCase):
     """The declared group size decides the number of optimizer steps."""
 
@@ -299,6 +302,7 @@ class GradientAccumulationScheduleTests(unittest.TestCase):
 # 2. the group gradient scaling
 # ----------------------------------------------------------------------
 
+@requires_pykt
 class GroupGradientScalingTests(unittest.TestCase):
     """A group's gradient is the mean of its member blocks' gradients."""
 
@@ -681,6 +685,7 @@ class GroupGradientScalingTests(unittest.TestCase):
 # 3. the lifecycle
 # ----------------------------------------------------------------------
 
+@requires_pykt
 class AccumulationLifecycleTests(unittest.TestCase):
     """The gradients are cleared per group and the objective is preserved."""
 
@@ -931,6 +936,7 @@ class AccumulationLifecycleTests(unittest.TestCase):
 # 4. the checkpoint binding
 # ----------------------------------------------------------------------
 
+@requires_pykt
 class CheckpointBindingTests(unittest.TestCase):
     """The schedule is part of the checkpoint and the identity."""
 

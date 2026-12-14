@@ -45,6 +45,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence
 
+from optional_dependencies import requires_pykt
+
 from kclearner.data.canonical_dataset import (
     CANONICAL_SCHEMA_VERSION,
     DECLARATION_NAME,
@@ -352,6 +354,7 @@ def _frozen_model_copy(adapter: AKTBundleAdapter):
 # ----------------------------------------------------------------------
 # Task B1 / B2 -- actual pyKT integration
 # ----------------------------------------------------------------------
+@requires_pykt
 class ActualPyKTIntegrationTests(unittest.TestCase):
     """B1 and B2: the real installed pyKT AKT is instantiated and executed."""
 
@@ -570,6 +573,7 @@ class ActualPyKTIntegrationTests(unittest.TestCase):
 # ----------------------------------------------------------------------
 # Task B3 / B4 / B5 / B6 -- checkpoint, continuation, stability, immutability
 # ----------------------------------------------------------------------
+@requires_pykt
 class PhaseContinuationTests(unittest.TestCase):
     """B3-B6: the full TRAIN -> checkpoint -> restore -> VALID -> TEST chain."""
 
@@ -806,6 +810,7 @@ class PhaseContinuationTests(unittest.TestCase):
 # ----------------------------------------------------------------------
 # Task B7 / B8 -- tie-group leakage and causality
 # ----------------------------------------------------------------------
+@requires_pykt
 class CausalityTests(unittest.TestCase):
     """B7 and B8: tie-group masking and future-response causality."""
 
@@ -1241,6 +1246,7 @@ class PreTestGateAndConfigurationTests(unittest.TestCase):
 # ----------------------------------------------------------------------
 # Task B -- fingerprint coverage
 # ----------------------------------------------------------------------
+@requires_pykt
 class FingerprintCoverageTests(unittest.TestCase):
     """2.4: the implementation fingerprint must cover the executed code."""
     def test_the_fingerprint_covers_the_adapter_module_bytes(self) -> None:
@@ -1291,6 +1297,7 @@ class FingerprintCoverageTests(unittest.TestCase):
 # ----------------------------------------------------------------------
 # Regression tests for the two defects found by WP4-C-ENG-2
 # ----------------------------------------------------------------------
+@requires_pykt
 class Eng2DefectRegressionTests(unittest.TestCase):
     """Regression tests for the two defects WP4-C-ENG-2 found and fixed.
 

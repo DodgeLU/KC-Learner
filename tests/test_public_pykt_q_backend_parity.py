@@ -31,7 +31,13 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-import torch
+
+from optional_dependencies import TORCH_SKIP_REASON, module_present
+
+if module_present("torch"):
+    import torch
+else:  # torch is an optional extra; the parity harness needs it.
+    torch = None
 
 # The harness is a test-local helper, not a package module.
 _HARNESS_PATH = Path(__file__).with_name("pykt_q_parity_harness.py")
@@ -84,6 +90,7 @@ def _max_abs(left: np.ndarray, right: np.ndarray) -> float:
     return float(np.max(np.abs(np.asarray(left) - np.asarray(right))))
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class PublicPyKTAvailabilityTests(unittest.TestCase):
     """Task A: the public pyKT reference is real and is the expected one."""
 
@@ -125,6 +132,7 @@ class PublicPyKTAvailabilityTests(unittest.TestCase):
         self.assertFalse(torch.cuda.is_available())
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class DKTQBackendParityTests(unittest.TestCase):
     """Task B: matched DKT-Q parity against the public pyKT DKT."""
 
@@ -222,6 +230,7 @@ class DKTQBackendParityTests(unittest.TestCase):
         self.assertEqual(compared, len(QUESTIONS) - 1)
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class DKVMNQBackendParityTests(unittest.TestCase):
     """Task C: matched DKVMN-Q parity against the public pyKT DKVMN."""
 
@@ -337,6 +346,7 @@ class DKVMNQBackendParityTests(unittest.TestCase):
             )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class SensitivityTests(unittest.TestCase):
     """Task D: the comparisons must detect representative wrong candidates."""
 

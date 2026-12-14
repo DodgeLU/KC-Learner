@@ -25,6 +25,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from optional_dependencies import requires_pykt
+
 from kclearner.data.canonical_dataset import (
     CANONICAL_SCHEMA_VERSION,
     DECLARATION_NAME,
@@ -235,6 +237,7 @@ class _SentinelRead(FileRead):
 # ----------------------------------------------------------------------
 # tests
 # ----------------------------------------------------------------------
+@requires_pykt
 class AktAdapterEngineeringTests(unittest.TestCase):
     # -- Task B: state continuation -----------------------------------
     def test_train_valid_test_continue_on_one_instance(self) -> None:

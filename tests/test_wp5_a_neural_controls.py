@@ -4,7 +4,12 @@ import json
 import unittest
 from dataclasses import replace
 
-import torch
+from optional_dependencies import TORCH_SKIP_REASON, module_present
+
+if module_present("torch"):
+    import torch
+else:  # torch is an optional extra; the whole module needs it.
+    torch = None
 
 from kclearner.data.adapters.assistments2017 import AssistmentsModelRow
 from kclearner.experiments.assistments_run import rows_for_execution
@@ -31,6 +36,7 @@ def fixture():
     )
 
 
+@unittest.skipUnless(torch is not None, TORCH_SKIP_REASON)
 class TestNeuralExecutionControls(unittest.TestCase):
     def check_family(self, family):
         torch.manual_seed(42)

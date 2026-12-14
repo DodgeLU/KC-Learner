@@ -40,6 +40,8 @@ from typing import Any
 
 import numpy as np
 
+from optional_dependencies import requires_pykt
+
 from kclearner.data.schema import Interaction
 from kclearner.experiments.akt_adapter import (
     AKTAdapterError,
@@ -179,6 +181,7 @@ def _valid_rows() -> list[AKTRow]:
     ]
 
 
+@requires_pykt
 class ResumeEquivalenceTests(unittest.TestCase):
     """A resumed run must equal an uninterrupted run."""
 
@@ -341,6 +344,7 @@ def _read_rng(path: Path) -> dict[str, Any]:
     return payload["rng_state"]
 
 
+@requires_pykt
 class ResumeRejectionTests(unittest.TestCase):
     """An incompatible resume must be refused."""
 
@@ -449,6 +453,7 @@ class ResumeRejectionTests(unittest.TestCase):
             self.assertIn("completed_epoch", str(ctx.exception))
 
 
+@requires_pykt
 class RecoveryCheckpointTests(unittest.TestCase):
     """The recovery checkpoint carries everything a continuation needs."""
 
@@ -566,6 +571,7 @@ class RecoveryCheckpointTests(unittest.TestCase):
             self.assertEqual(leftovers, ["recovery.json"])
 
 
+@requires_pykt
 class TemporalHistoryBoundTests(unittest.TestCase):
     """The history bound is applied after the temporal filter."""
 

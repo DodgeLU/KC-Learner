@@ -15,6 +15,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from optional_dependencies import requires_pyarrow
+
 _TOOL_PATH = (
     Path(__file__).resolve().parents[1] / "tools" / "assistments_train_oov_diagnostic.py"
 )
@@ -95,6 +97,7 @@ def _write_staging(root: Path, *, train_rows, valid_rows, item_ids, learner_ids)
     return manifest
 
 
+@requires_pyarrow
 class TestTrainValidOovDiagnostic(unittest.TestCase):
     def setUp(self) -> None:
         self.tool = _load_tool()

@@ -24,6 +24,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from optional_dependencies import TORCH_AVAILABLE
+
 TESTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TESTS_DIR.parent
 FIXTURE_DIR = TESTS_DIR / "fixtures" / "regression"
@@ -61,6 +63,17 @@ FIXTURE_NAMES = (
     "irt_ednet_compatible_streaming.json",
 )
 
+#: The fixtures whose execution builds a neural (torch) model. The other
+#: fixtures run on the core dependencies and are always executed.
+NEURAL_FIXTURES = frozenset(
+    {
+        "dkt_q_synthetic_trace.json",
+        "dkt_qc_synthetic_trace.json",
+        "dkvmn_q_synthetic_trace.json",
+        "dkvmn_qc_synthetic_trace.json",
+    }
+)
+
 #: The provenance classes this project recognises.
 PROVENANCE_CLASSES = (
     "historical_private_reference",
@@ -86,6 +99,10 @@ class PublicRegressionFixtureTests(unittest.TestCase):
     def test_a1_every_fixture_reproduces_its_expected_values(self) -> None:
         for name in FIXTURE_NAMES:
             with self.subTest(fixture=name):
+                if name in NEURAL_FIXTURES and not TORCH_AVAILABLE:
+                    self.skipTest(
+                        "requires the optional neural extra: torch is not installed"
+                    )
                 spec = _load(name)
                 observed = rt.execute_fixture(spec)
                 stats = rt.compare(
@@ -332,6 +349,10 @@ class PublicRegressionSensitivityTests(unittest.TestCase):
         self.assertTrue(stats["mismatches"])
         self.assertGreater(stats["max_abs_error"], 1e-3)
 
+    @unittest.skipUnless(
+        TORCH_AVAILABLE,
+        "requires the optional neural extra: torch is not installed",
+    )
     def test_a3_a_changed_neural_prediction_is_detected(self) -> None:
         name = "dkt_q_synthetic_trace.json"
         spec = self._perturbed(
@@ -349,6 +370,10 @@ class PublicRegressionSensitivityTests(unittest.TestCase):
         )
         self.assertTrue(stats["mismatches"])
 
+    @unittest.skipUnless(
+        TORCH_AVAILABLE,
+        "requires the optional neural extra: torch is not installed",
+    )
     def test_a3_a_changed_neural_weight_construction_is_detected(self) -> None:
         """A different weight seed changes the neural prediction."""
 

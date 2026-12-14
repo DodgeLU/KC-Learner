@@ -28,7 +28,16 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import torch
+
+from optional_dependencies import TORCH_AVAILABLE
+
+# torch is an optional extra. The callers guard their neural tests on its
+# availability, so a module-level absence must not break test discovery. An
+# installed but broken torch is not absence: its import error propagates.
+if TORCH_AVAILABLE:
+    import torch
+else:  # pragma: no cover - exercised core-only
+    torch = None
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = REPO_ROOT / "src"
@@ -184,7 +193,13 @@ def production_rows(questions, responses, *, solving_ids=None):
 # --------------------------------------------------------------------------
 # Task B: DKT-Q reference execution
 # --------------------------------------------------------------------------
-class _DispatchCapture(torch.utils._python_dispatch.TorchDispatchMode):
+if torch is not None:
+    _DispatchModeBase = torch.utils._python_dispatch.TorchDispatchMode
+else:  # pragma: no cover - the neural tests are skipped without torch
+    _DispatchModeBase = object
+
+
+class _DispatchCapture(_DispatchModeBase):
     """Capture the tensors of selected public pyKT operators.
 
     This is a test-local observer. It does not change any value and it
@@ -192,8 +207,8 @@ class _DispatchCapture(torch.utils._python_dispatch.TorchDispatchMode):
     """
 
     def __init__(self) -> None:
-        self.softmax: list[torch.Tensor] = []
-        self.stack: list[torch.Tensor] = []
+        self.softmax: list = []
+        self.stack: list = []
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         kwargs = kwargs or {}
