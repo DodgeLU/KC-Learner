@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kclearner"
+version = "0.3.0"
+description = "Reproducible framework for knowledge-component-aware sequential learner modeling."
+readme = "README.md"
+license = "MIT"
+license-files = ["Licence.txt"]
+requires-python = ">=3.10"
+# Core runtime dependency set.
+#
+# Audited in WP1 against the actual import graph of the public runtime
+# path (`src/kclearner`). See `docs/reproducible_environment.md`.
+#
+# * numpy is used by every model implementation and is a hard dependency.
+# * pandas is NOT imported anywhere under `src/kclearner`. It appears only
+#   in historical integration tests and in ad-hoc analysis scripts, so it
+#   is not a runtime dependency of the published package.
+# * pyarrow is imported only by the Parquet preparation and Parquet
+#   reading/writing paths, which are reachable through `prepare`, `run`,
+#   and `evaluate`. It stays an optional `parquet` extra.
+# * torch and pyKT are imported only by the neural model families and the
+#   neural training path. They stay an optional `neural` extra.
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+neural = ["torch>=2.0", "pykt-toolkit==0.0.38"]
+# Parquet reads and writes import pyarrow. No minimum version is pinned.
+parquet = ["pyarrow"]
+# Development and test tooling. Not needed to run the software.
+dev = [
+    "build>=1.0",
+    "wheel",
+    "setuptools>=68",
+    "twine",
+]
+
+[project.scripts]
+kclearner = "kclearner.experiments.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Package resources.
+#
+# The two frozen default protocols ship inside the wheel so that the CLI
+# works from an installed package, with no source checkout present. They
+# are byte-for-byte copies of `configs/<dataset>/protocol.json`; the drift
+# test `tests/test_packaging_resources.py` fails if the two ever diverge.
+[tool.setuptools.package-data]
+kclearner = ["protocols/*/protocol.json"]
+
+[project.urls]
+Repository = "https://github.com/DodgeLU/KC-Learner"
+"Previous release archive" = "https://doi.org/10.5281/zenodo.23265408"

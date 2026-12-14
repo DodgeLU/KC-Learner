@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using the metadata from this file.
+title: KC-Learner
+type: software
+version: 0.3.0
+license: MIT
+repository-code: https://github.com/DodgeLU/KC-Learner
+authors:
+  - given-names: XueJing
+    family-names: Fu
+  - given-names: Zhen
+    family-names: Chen
+  - given-names: Wentao
+    family-names: Lu
+    email: luwentao@sairi.com.cn
+contact:
+  - given-names: Wentao
+    family-names: Lu
+    email: luwentao@sairi.com.cn

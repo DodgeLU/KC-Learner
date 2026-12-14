@@ -1,0 +1,20 @@
+# Constraints for the tested KC-Learner CPU environment.
+#
+# This file pins the *direct* dependencies of the runtime, the Parquet
+# extra, and the neural extra to the versions that were actually used for
+# the SoftwareX engineering validation. It is a constraints file, not a
+# full lock file: transitive dependencies of `torch` and `pykt-toolkit` are
+# resolved by the installer and are not pinned here.
+#
+# Use with:
+#   python -m pip install -r requirements/reproducibility-cpu.txt \
+#       -c requirements/constraints-cpu.txt
+#
+# See `docs/reproducible_environment.md` for the full environment profile
+# and for the ABI and installation-source notes.
+
+numpy==2.2.6
+pyarrow==25.0.1
+torch==2.13.0
+pykt-toolkit==0.0.38
+pandas==2.3.3

@@ -1,0 +1,61 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local datasets, generated cohorts, and run artifacts.
+# Third-party data and experiment outputs are not part of the release.
+generated/
+runs/
+/data/
+checkpoints/
+synthetic_demo/
+synthetic_demo_*/
+*.parquet
+
+# Local benchmark scratch artifacts (synthetic self-tests, timed logs).
+.wp6a_selftest/
+
+# Wheelhouses and cached build artifacts kept inside local evidence trees.
+# The project does not ship any wheel as package data.
+*.whl
+
+# Local research material that must stay in the working tree only.
+# `configs/ednet_dev5000_cohort.json` records real EdNet learner ids and
+# `integration/` is the private historical suite. Both are tracked today,
+# so this rule only takes effect after the separately approved
+# `git rm --cached` (see the CPU baseline handover).
+configs/ednet_dev5000_cohort.json
+integration/
+*.pt
+*.pth
+*.ckpt
+*.npz
+
+# Secrets and local environment files.
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Editor and OS files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Private research evidence
+/wp5_evidence/
+/wp6_evidence/
+/wp7_evidence/*
+!/wp7_evidence/public_index/
+/configs/ednet_dev5000_cohort.json
+/integration/

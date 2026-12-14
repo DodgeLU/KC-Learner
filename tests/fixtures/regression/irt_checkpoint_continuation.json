@@ -1,0 +1,273 @@
+{
+  "fixture_id": "irt_checkpoint_continuation",
+  "title": "IRT native checkpoint continuation reproduces the uninterrupted trajectory",
+  "dataset_semantics": "ednet_compatible",
+  "model": {
+    "name": "irt",
+    "family": "irt",
+    "n_students": 2,
+    "n_items": 3,
+    "n_skills": 1,
+    "config": {
+      "theta_lr": 0.05,
+      "b_lr": 0.02,
+      "theta_l2": 0.0001,
+      "b_l2": 0.0001,
+      "learn_b": true,
+      "freeze_global_in_eval": true
+    }
+  },
+  "execution": {
+    "kind": "streaming_checkpoint",
+    "prefix_row_count": 4,
+    "prefix_phase": "train",
+    "suffix_phase": "eval",
+    "rows": [
+      {
+        "student_idx": 0,
+        "problem_idx": 0,
+        "group_id": 0,
+        "correct": 1,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-000"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "group_id": 0,
+        "correct": 0,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-001"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 2,
+        "group_id": 1,
+        "correct": 1,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-002"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 0,
+        "group_id": 2,
+        "correct": 1,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-003"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "group_id": 3,
+        "correct": 1,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-004"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 2,
+        "group_id": 4,
+        "correct": 0,
+        "tag_idxs": [],
+        "interaction_id": "syn-ckpt-005"
+      }
+    ]
+  },
+  "initial_state": {
+    "theta": [
+      0.0,
+      0.0
+    ],
+    "b": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "comparison": {
+    "prediction_atol": 1e-12,
+    "prediction_rtol": 1e-12,
+    "state_atol": 1e-12,
+    "state_rtol": 1e-12,
+    "dtype": "float64"
+  },
+  "provenance": {
+    "class": "public_release_reference",
+    "reference_release": "v0.2.0",
+    "reference_commit": "1a02bbb9b0d5775c230d087b51fcde2f82938378",
+    "reference_source_origin": "git archive of tag v0.2.0, extracted to an isolated temporary directory and imported in a separate Python process",
+    "mathematical_specification": "KC-Learner/docs/irt_mathematical_specification.md",
+    "generation_method": "Executed against the public v0.2.0 release source in an isolated Python process with matched execution semantics.",
+    "independent_of_production": false,
+    "independent_note": "Public release parity proves matched public software behaviour. It is NOT an independent mathematical correctness proof and NOT parity with the private historical implementation.",
+    "fixture_content_sha256_of_expected_block": "272e848aea79396c03639aef3e3c40a643a06bdcf7938221fb2c2e23533324a2",
+    "generation_source": "public release tag v0.2.0, extracted with 'git archive --format=zip' into an isolated temporary directory and executed in a separate Python process",
+    "import_origin_verification": {
+      "method": "The reference process records the __file__ of every loaded kclearner module and the regeneration utility refuses the result if any module was loaded from outside the reference tree.",
+      "reference_tree": "<public_release_root>/src",
+      "verified": true
+    }
+  },
+  "validation_scope": [
+    "the continued prediction trace equals the uninterrupted prediction trace",
+    "the restored learner ability theta equals the uninterrupted learner ability",
+    "the restored global item difficulty b equals the uninterrupted item difficulty",
+    "the evaluation phase keeps the global item difficulty frozen",
+    "the native checkpoint format carries the hyperparameters that affect later updates"
+  ],
+  "expected": {
+    "continued": {
+      "rows": [
+        {
+          "row_index": 0,
+          "interaction_id": "syn-ckpt-004",
+          "student_idx": 0,
+          "problem_idx": 1,
+          "group_id": 3,
+          "run_id": 0,
+          "run_start": 0,
+          "run_end": 0,
+          "theta_pre": 0.025,
+          "b_pre": 0.01,
+          "probability": 0.5037499296890819,
+          "correct": 1,
+          "theta_post": 0.0498123785155459,
+          "b_post": 0.01,
+          "p_global": 0.5037499296890819,
+          "p_art": 0.5037499296890819,
+          "kc_ids": [],
+          "r_post_pre": [],
+          "r_bar": 0.0,
+          "e_group": 0.49625007031091806,
+          "k_c": [],
+          "r_post_post": []
+        },
+        {
+          "row_index": 1,
+          "interaction_id": "syn-ckpt-005",
+          "student_idx": 1,
+          "problem_idx": 2,
+          "group_id": 4,
+          "run_id": 1,
+          "run_start": 1,
+          "run_end": 1,
+          "theta_pre": 0.024875001041656256,
+          "b_pre": -0.01,
+          "probability": 0.508717866674809,
+          "correct": 0,
+          "theta_post": -0.0005610166670894021,
+          "b_post": -0.01,
+          "p_global": 0.508717866674809,
+          "p_art": 0.508717866674809,
+          "kc_ids": [],
+          "r_post_pre": [],
+          "r_bar": 0.0,
+          "e_group": -0.508717866674809,
+          "k_c": [],
+          "r_post_post": []
+        }
+      ],
+      "run_spans": [
+        [
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          4
+        ]
+      ],
+      "final_state": {
+        "theta": [
+          0.0498123785155459,
+          -0.0005610166670894021
+        ],
+        "b": [
+          -0.019949980416662502,
+          0.01,
+          -0.01
+        ],
+        "r_post": [
+          [
+            0.0
+          ],
+          [
+            0.0
+          ]
+        ],
+        "r_seen": [
+          [
+            false
+          ],
+          [
+            false
+          ]
+        ],
+        "last_r_update_ts": [
+          [
+            -1
+          ],
+          [
+            -1
+          ]
+        ]
+      }
+    },
+    "uninterrupted_rows": [
+      {
+        "row_index": 0,
+        "interaction_id": "syn-ckpt-004",
+        "student_idx": 0,
+        "problem_idx": 1,
+        "group_id": 3,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 0,
+        "theta_pre": 0.025,
+        "b_pre": 0.01,
+        "probability": 0.5037499296890819,
+        "correct": 1,
+        "theta_post": 0.0498123785155459,
+        "b_post": 0.01,
+        "p_global": 0.5037499296890819,
+        "p_art": 0.5037499296890819,
+        "kc_ids": [],
+        "r_post_pre": [],
+        "r_bar": 0.0,
+        "e_group": 0.49625007031091806,
+        "k_c": [],
+        "r_post_post": []
+      },
+      {
+        "row_index": 1,
+        "interaction_id": "syn-ckpt-005",
+        "student_idx": 1,
+        "problem_idx": 2,
+        "group_id": 4,
+        "run_id": 1,
+        "run_start": 1,
+        "run_end": 1,
+        "theta_pre": 0.024875001041656256,
+        "b_pre": -0.01,
+        "probability": 0.508717866674809,
+        "correct": 0,
+        "theta_post": -0.0005610166670894021,
+        "b_post": -0.01,
+        "p_global": 0.508717866674809,
+        "p_art": 0.508717866674809,
+        "kc_ids": [],
+        "r_post_pre": [],
+        "r_bar": 0.0,
+        "e_group": -0.508717866674809,
+        "k_c": [],
+        "r_post_post": []
+      }
+    ]
+  }
+}

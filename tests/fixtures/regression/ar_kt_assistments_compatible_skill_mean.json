@@ -1,0 +1,485 @@
+{
+  "fixture_id": "ar_kt_assistments_compatible_skill_mean",
+  "title": "AR-KT with the assistments_skill_mean residual rule on an ASSISTments-compatible synthetic sequence",
+  "dataset_semantics": "assistments_compatible",
+  "model": {
+    "name": "ar_kt",
+    "family": "ar_kt",
+    "n_students": 2,
+    "n_items": 4,
+    "n_skills": 2,
+    "config": {
+      "eta_r": 0.2,
+      "theta_lr": 0.05,
+      "b_lr": 0.02,
+      "theta_l2": 0.0001,
+      "b_l2": 0.0001,
+      "learn_b": true,
+      "freeze_global_in_eval": true,
+      "residual_update": "assistments_skill_mean"
+    }
+  },
+  "execution": {
+    "kind": "assistments_streaming",
+    "phase": "train",
+    "oracle": {
+      "module": "arkt_mathematical_oracle"
+    },
+    "vocabulary": {
+      "students_sorted": [
+        "1001",
+        "1002"
+      ],
+      "problems_sorted": [
+        "10",
+        "2",
+        "3",
+        "4"
+      ],
+      "skills_sorted": [
+        "kc_a",
+        "kc_b"
+      ]
+    },
+    "oov_lookup_item_id": "99999",
+    "rows": [
+      {
+        "student_idx": 0,
+        "problem_idx": 0,
+        "skill_idx": 0,
+        "group_id": 0,
+        "correct": 1,
+        "timestamp": 10,
+        "split": "train",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-000",
+        "learner_id": "1001",
+        "item_id": "10",
+        "skill_id": "kc_a"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "skill_idx": 1,
+        "group_id": 1,
+        "correct": 0,
+        "timestamp": 20,
+        "split": "train",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-001",
+        "learner_id": "1001",
+        "item_id": "2",
+        "skill_id": "kc_b"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 2,
+        "skill_idx": 0,
+        "group_id": 2,
+        "correct": 1,
+        "timestamp": 30,
+        "split": "train",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-002",
+        "learner_id": "1001",
+        "item_id": "3",
+        "skill_id": "kc_a"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 3,
+        "skill_idx": 1,
+        "group_id": 3,
+        "correct": 1,
+        "timestamp": 40,
+        "split": "train",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-003",
+        "learner_id": "1002",
+        "item_id": "4",
+        "skill_id": "kc_b"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 0,
+        "skill_idx": 0,
+        "group_id": 4,
+        "correct": 0,
+        "timestamp": 50,
+        "split": "train",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-004",
+        "learner_id": "1002",
+        "item_id": "10",
+        "skill_id": "kc_a"
+      }
+    ]
+  },
+  "initial_state": {
+    "theta": [
+      0.0,
+      0.0
+    ],
+    "b": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "r_post": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "comparison": {
+    "prediction_atol": 1e-12,
+    "prediction_rtol": 1e-12,
+    "state_atol": 1e-12,
+    "state_rtol": 1e-12,
+    "dtype": "float64"
+  },
+  "provenance": {
+    "class": "independent_mathematical_oracle",
+    "oracle_module": "tests/arkt_mathematical_oracle.py",
+    "mathematical_specification": "KC-Learner/docs/arkt_mathematical_specification.md",
+    "wp3_5_evidence": "wp3_evidence/wp3_5/wp3_5_independent_arkt_oracle_evidence.json",
+    "generation_method": "Expected values are produced by the WP3.5 test-local scalar oracle, which imports no production KC-Learner module. The oracle states the assistments_skill_mean innovation-tracking rule explicitly.",
+    "independent_of_production": true,
+    "fixture_content_sha256_of_expected_block": "7f20c7333e02b12d2da57828fe5738901cf03f14cf5d0edeb09dd159ffb6c5ca",
+    "generation_source": "WP3.4 / WP3.5 independent mathematical oracle (tests/irt_mathematical_oracle.py, tests/arkt_mathematical_oracle.py)",
+    "import_origin_verification": {
+      "method": "The reference process records the __file__ of every loaded kclearner module and the regeneration utility refuses the result if any module was loaded from outside the reference tree.",
+      "reference_tree": "<public_release_root>/src",
+      "verified": true
+    }
+  },
+  "validation_scope": [
+    "per-row headline probability p_art",
+    "per-row global probability p_global",
+    "learner ability theta before and after each bundle",
+    "global item difficulty b before and after each bundle",
+    "KC residual r_post before and after each bundle",
+    "the assistments_skill_mean per-skill innovation",
+    "the MAIN_V1 lexicographic dense item index, in which the item \"10\" occupies index 0",
+    "the problem-OOV sentinel lookup and its metric ineligibility"
+  ],
+  "expected": {
+    "rows": [
+      {
+        "row_index": 0,
+        "interaction_id": "assist17-syn-000",
+        "student_idx": 0,
+        "problem_idx": 0,
+        "group_id": 0,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 0,
+        "theta_pre": 0.0,
+        "b_pre": 0.0,
+        "probability": 0.5,
+        "correct": 1,
+        "theta_post": 0.025,
+        "b_post": -0.01,
+        "p_global": 0.5,
+        "p_art": 0.5,
+        "kc_ids": [
+          0
+        ],
+        "r_post_pre": [
+          0.0
+        ],
+        "r_bar": 0.0,
+        "e_group": 0.5,
+        "k_c": [
+          [
+            0,
+            1
+          ]
+        ],
+        "r_post_post": [
+          0.1
+        ]
+      },
+      {
+        "row_index": 1,
+        "interaction_id": "assist17-syn-001",
+        "student_idx": 0,
+        "problem_idx": 1,
+        "group_id": 1,
+        "run_id": 1,
+        "run_start": 1,
+        "run_end": 1,
+        "theta_pre": 0.025,
+        "b_pre": 0.0,
+        "probability": 0.5062496744995104,
+        "correct": 0,
+        "theta_post": -0.000312608724975523,
+        "b_post": 0.010124993489990209,
+        "p_global": 0.5062496744995104,
+        "p_art": 0.5062496744995104,
+        "kc_ids": [
+          1
+        ],
+        "r_post_pre": [
+          0.0
+        ],
+        "r_bar": 0.0,
+        "e_group": -0.5062496744995104,
+        "k_c": [
+          [
+            1,
+            1
+          ]
+        ],
+        "r_post_post": [
+          -0.10124993489990208
+        ]
+      },
+      {
+        "row_index": 2,
+        "interaction_id": "assist17-syn-002",
+        "student_idx": 0,
+        "problem_idx": 2,
+        "group_id": 2,
+        "run_id": 2,
+        "run_start": 2,
+        "run_end": 2,
+        "theta_pre": -0.000312608724975523,
+        "b_pre": 0.0,
+        "probability": 0.5249012297448612,
+        "correct": 1,
+        "theta_post": 0.024691300447098476,
+        "b_post": -0.01000156304361215,
+        "p_global": 0.4999218478193926,
+        "p_art": 0.5249012297448612,
+        "kc_ids": [
+          0
+        ],
+        "r_post_pre": [
+          0.1
+        ],
+        "r_bar": 0.1,
+        "e_group": 0.5000781521806075,
+        "k_c": [
+          [
+            0,
+            1
+          ]
+        ],
+        "r_post_post": [
+          0.1800156304361215
+        ]
+      },
+      {
+        "row_index": 3,
+        "interaction_id": "assist17-syn-003",
+        "student_idx": 1,
+        "problem_idx": 3,
+        "group_id": 3,
+        "run_id": 3,
+        "run_start": 3,
+        "run_end": 3,
+        "theta_pre": 0.0,
+        "b_pre": 0.0,
+        "probability": 0.5,
+        "correct": 1,
+        "theta_post": 0.025,
+        "b_post": -0.01,
+        "p_global": 0.5,
+        "p_art": 0.5,
+        "kc_ids": [
+          1
+        ],
+        "r_post_pre": [
+          0.0
+        ],
+        "r_bar": 0.0,
+        "e_group": 0.5,
+        "k_c": [
+          [
+            1,
+            1
+          ]
+        ],
+        "r_post_post": [
+          0.1
+        ]
+      },
+      {
+        "row_index": 4,
+        "interaction_id": "assist17-syn-004",
+        "student_idx": 1,
+        "problem_idx": 0,
+        "group_id": 4,
+        "run_id": 4,
+        "run_start": 4,
+        "run_end": 4,
+        "theta_pre": 0.025,
+        "b_pre": -0.01,
+        "probability": 0.5087491068802403,
+        "correct": 0,
+        "theta_post": -0.0004375803440120167,
+        "b_post": 0.0001750021376048065,
+        "p_global": 0.5087491068802403,
+        "p_art": 0.5087491068802403,
+        "kc_ids": [
+          0
+        ],
+        "r_post_pre": [
+          0.0
+        ],
+        "r_bar": 0.0,
+        "e_group": -0.5087491068802403,
+        "k_c": [
+          [
+            0,
+            1
+          ]
+        ],
+        "r_post_post": [
+          -0.10174982137604807
+        ]
+      }
+    ],
+    "run_spans": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        2,
+        2,
+        0,
+        2
+      ],
+      [
+        3,
+        3,
+        3,
+        1,
+        3
+      ],
+      [
+        4,
+        4,
+        4,
+        1,
+        4
+      ]
+    ],
+    "final_state": {
+      "theta": [
+        0.024691300447098476,
+        -0.0004375803440120167
+      ],
+      "b": [
+        0.0001750021376048065,
+        0.010124993489990209,
+        -0.01000156304361215,
+        -0.01
+      ],
+      "r_post": [
+        [
+          0.1800156304361215,
+          -0.10124993489990208
+        ],
+        [
+          -0.10174982137604807,
+          0.1
+        ]
+      ],
+      "r_seen": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    "metric_eligibility": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "oov_flags": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "dense_item_index": {
+      "10": 0,
+      "2": 1,
+      "3": 2,
+      "4": 3
+    },
+    "oov_sentinel_index": 0,
+    "oov_policy": {
+      "family": "ar_kt",
+      "receives_prediction": true,
+      "updates_learner_state": true,
+      "updates_item_state": false,
+      "updates_kc_state": true,
+      "eligible_for_metrics": false,
+      "state_transparent": false,
+      "fallback_problem_index": 0
+    },
+    "oov_lookup": {
+      "item_id": "99999",
+      "problem_idx": 0,
+      "metric_eligible": false
+    },
+    "streamed_problem_index": [
+      0,
+      1,
+      2,
+      3,
+      0
+    ],
+    "streamed_kc_index": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        0
+      ]
+    ]
+  }
+}

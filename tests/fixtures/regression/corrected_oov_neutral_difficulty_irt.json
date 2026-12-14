@@ -1,0 +1,224 @@
+{
+  "fixture_id": "corrected_oov_neutral_difficulty_irt",
+  "title": "CORRECTED problem-OOV semantics: a problem-OOV row reads a fixed neutral difficulty of 0.0 and never reads the aliased difficulty of the first real item",
+  "dataset_semantics": "assistments_compatible",
+  "fixture_label": "corrected_oov_neutral_difficulty",
+  "label_note": "This label is a fixture evidence label only. It does NOT create a new formal protocol identity and it does NOT mean the corrected behaviour was selected by a real-data run. The fixture records the CORRECTED problem-OOV semantics ('problem_oov_neutral_difficulty_v1'), which is a different execution convention from the preserved historical sentinel aliasing recorded in 'historical_oov_aliasing_behavior_irt_ar_kt.json'.",
+  "model": {
+    "name": "irt",
+    "family": "irt",
+    "n_students": 1,
+    "n_items": 3,
+    "n_skills": 1,
+    "config": {
+      "theta_lr": 0.05,
+      "b_lr": 0.02,
+      "theta_l2": 0.0001,
+      "b_l2": 0.0001,
+      "learn_b": true,
+      "freeze_global_in_eval": true
+    }
+  },
+  "execution": {
+    "kind": "assistments_streaming",
+    "phase": "eval",
+    "problem_oov_semantics_id": "problem_oov_neutral_difficulty_v1",
+    "oracle": {
+      "module": "irt_mathematical_oracle",
+      "corrected_oov": true
+    },
+    "vocabulary": {
+      "students_sorted": [
+        "1001"
+      ],
+      "problems_sorted": [
+        "10",
+        "2",
+        "3"
+      ],
+      "skills_sorted": [
+        "kc_a",
+        "kc_b"
+      ]
+    },
+    "rows": [
+      {
+        "student_idx": 0,
+        "problem_idx": 0,
+        "skill_idx": 0,
+        "group_id": 0,
+        "correct": 1,
+        "timestamp": 10,
+        "split": "test",
+        "metric_mask": false,
+        "oov_problem": true,
+        "interaction_id": "assist17-syn-corrected-oov",
+        "learner_id": "1001",
+        "item_id": "99999",
+        "skill_id": "kc_a"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "skill_idx": 0,
+        "group_id": 1,
+        "correct": 1,
+        "timestamp": 20,
+        "split": "test",
+        "metric_mask": true,
+        "oov_problem": false,
+        "interaction_id": "assist17-syn-corrected-known",
+        "learner_id": "1001",
+        "item_id": "2",
+        "skill_id": "kc_a"
+      }
+    ]
+  },
+  "initial_state": {
+    "theta": [
+      0.0
+    ],
+    "b": [
+      0.5,
+      0.25,
+      0.0
+    ]
+  },
+  "comparison": {
+    "prediction_atol": 1e-12,
+    "prediction_rtol": 1e-12,
+    "state_atol": 1e-12,
+    "state_rtol": 1e-12,
+    "dtype": "float64"
+  },
+  "provenance": {
+    "class": "independent_mathematical_oracle",
+    "oracle_module": "tests/irt_mathematical_oracle.py",
+    "mathematical_specification": "KC-Learner/docs/irt_mathematical_specification.md",
+    "wp3_6_r_evidence": "wp3_evidence/wp3_6_r/wp3_6_r_oov_semantics_correction_evidence.json",
+    "generation_method": "Expected values are produced by the WP3.4 / WP3.5 test-local scalar oracle, extended in WP3.6-R with the corrected problem-OOV reference semantics ('problem_oov_neutral_difficulty_v1'). The oracle imports no production KC-Learner module. It states the corrected difficulty selection (a fixed neutral difficulty of 0.0 for a problem-OOV row), the exclusion of a problem-OOV row from every real item difficulty write, and the unchanged bundle mean-gradient and last-write-wins rules explicitly.",
+    "independent_of_production": true,
+    "not_a_public_release_reference": true,
+    "not_v0_2_0_reference_behavior": true,
+    "generation_source": "WP3.6-R independent mathematical oracle extension (tests/irt_mathematical_oracle.py, tests/arkt_mathematical_oracle.py)",
+    "fixture_content_sha256_of_expected_block": "2e4db8f71232a475f58ba00f06cd2d627d9ff6d0881efcdf7a61f525d6c869ae",
+    "revision_history": [
+      {
+        "revision": 1,
+        "work_package": "WP3.6-R",
+        "date": "2026-11-30",
+        "expected_block_sha256": "5c679c7738d5778c0dfaae4b9d9c5eaa2ade5e3c0e2c20789b406aae4f7d03aa",
+        "file_sha256": "591822a281ad0a73ec7476fc5686ce98248b64417ba83bc8361a1938e6727ad5",
+        "note": "Original WP3.6-R revision. The problem-OOV row at dense index 0 recorded b_pre = 0.5 and b_post = 0.5, which are the difficulty of the real item at dense index 0."
+      },
+      {
+        "revision": 2,
+        "work_package": "WP3.6-R-F",
+        "date": "2026-11-30",
+        "reason": "Corrected OOV trace semantics. A corrected problem-OOV row has no real item parameter, so its per-row item-difficulty observation is the fixed neutral difficulty 0.0 before and after the bundle. The prior revision reported the aliased real item difficulty b[0], which was a report of an unrelated real item parameter.",
+        "changed_fields": [
+          "expected.rows[0].b_pre: 0.5 -> 0.0",
+          "expected.rows[0].b_post: 0.5 -> 0.0"
+        ],
+        "unchanged_fields": [
+          "expected.rows[0].probability",
+          "expected.rows[0].p_global",
+          "expected.rows[0].p_art",
+          "expected.rows[0].theta_pre",
+          "expected.rows[0].theta_post",
+          "expected.rows[0].e_group",
+          "expected.rows[1] (the known item row) in full",
+          "expected.final_state"
+        ],
+        "expected_values_source": "Independent mathematical rule: the corrected problem-OOV row reads the fixed neutral difficulty 0.0 as its effective difficulty, and it has no real item parameter to observe before or after the bundle. The value is derived from the declared corrected semantics, not copied from a production run.",
+        "expected_block_sha256": "2e4db8f71232a475f58ba00f06cd2d627d9ff6d0881efcdf7a61f525d6c869ae",
+        "file_sha256_note": "The file digest of this revision is recorded in tests/fixtures/regression/manifest.json and in wp3_evidence/wp3_6_r/wp3_6_r_final_correction_evidence.json. A file cannot contain its own digest."
+      }
+    ]
+  },
+  "validation_scope": [
+    "the problem-OOV prediction reads the fixed neutral difficulty 0.0",
+    "the problem-OOV prediction is independent of the real b[0]",
+    "the post-OOV learner ability theta",
+    "the downstream metric-eligible known-item prediction",
+    "the frozen global item difficulty in the evaluation phase"
+  ],
+  "expected": {
+    "rows": [
+      {
+        "row_index": 0,
+        "interaction_id": "assist17-syn-corrected-oov",
+        "student_idx": 0,
+        "problem_idx": 0,
+        "group_id": 0,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 0,
+        "theta_pre": 0.0,
+        "b_pre": 0.0,
+        "probability": 0.5,
+        "correct": 1,
+        "theta_post": 0.025,
+        "b_post": 0.0,
+        "p_global": 0.5,
+        "p_art": 0.5,
+        "kc_ids": [],
+        "r_post_pre": [],
+        "r_bar": 0.0,
+        "e_group": 0.5,
+        "k_c": [],
+        "r_post_post": []
+      },
+      {
+        "row_index": 1,
+        "interaction_id": "assist17-syn-corrected-known",
+        "student_idx": 0,
+        "problem_idx": 1,
+        "group_id": 1,
+        "run_id": 1,
+        "run_start": 1,
+        "run_end": 1,
+        "theta_pre": 0.025,
+        "b_pre": 0.25,
+        "probability": 0.4439861094553801,
+        "correct": 1,
+        "theta_post": 0.052800569527231,
+        "b_post": 0.25,
+        "p_global": 0.4439861094553801,
+        "p_art": 0.4439861094553801,
+        "kc_ids": [],
+        "r_post_pre": [],
+        "r_bar": 0.0,
+        "e_group": 0.5560138905446199,
+        "k_c": [],
+        "r_post_post": []
+      }
+    ],
+    "run_spans": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    ],
+    "final_state": {
+      "theta": [
+        0.052800569527231
+      ],
+      "b": [
+        0.5,
+        0.25,
+        0.0
+      ]
+    }
+  }
+}

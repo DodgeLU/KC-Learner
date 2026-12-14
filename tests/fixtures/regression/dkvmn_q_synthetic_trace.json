@@ -1,0 +1,310 @@
+{
+  "fixture_id": "dkvmn_q_synthetic_trace",
+  "title": "DKVMN-Q deterministic inference trace on a small synthetic sequence",
+  "dataset_semantics": "ednet_compatible",
+  "model": {
+    "name": "dkvmn_q",
+    "family": "dkvmn_q",
+    "n_items": 5,
+    "n_kcs": 3,
+    "config": {
+      "dim_s": 8,
+      "size_m": 4,
+      "dropout": 0.2
+    }
+  },
+  "weights": {
+    "seed": 42,
+    "formula": "lattice: v(n) = ((n * 37 + seed * 101) % 211 - 105) / 1000.0, applied over the flattened parameter of each tensor in sorted state_dict key order",
+    "construction": "Every parameter and buffer of the pyKT backend is overwritten, so the weights depend only on the seed, the declared model configuration, and the backend parameter layout."
+  },
+  "execution": {
+    "kind": "neural",
+    "rows": [
+      {
+        "student_idx": 0,
+        "problem_idx": 0,
+        "correct": 1,
+        "solving_id": 1,
+        "tag_idxs": [
+          0,
+          1
+        ],
+        "interaction_id": "syn-neural-000"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "correct": 0,
+        "solving_id": 1,
+        "tag_idxs": [
+          1
+        ],
+        "interaction_id": "syn-neural-001"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 2,
+        "correct": 1,
+        "solving_id": 2,
+        "tag_idxs": [],
+        "interaction_id": "syn-neural-002"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 3,
+        "correct": 0,
+        "solving_id": 3,
+        "tag_idxs": [
+          2
+        ],
+        "interaction_id": "syn-neural-003"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 4,
+        "correct": 1,
+        "solving_id": 4,
+        "tag_idxs": [
+          0
+        ],
+        "interaction_id": "syn-neural-004"
+      }
+    ]
+  },
+  "comparison": {
+    "prediction_atol": 1e-06,
+    "prediction_rtol": 1e-06,
+    "state_atol": 1e-06,
+    "state_rtol": 1e-06,
+    "dtype": "float32",
+    "note": "The PyTorch backend runs in float32 on CPU. Bitwise identity across PyTorch versions, platforms, and BLAS builds is NOT claimed."
+  },
+  "provenance": {
+    "class": "public_release_reference",
+    "reference_release": "v0.2.0",
+    "reference_commit": "1a02bbb9b0d5775c230d087b51fcde2f82938378",
+    "reference_source_origin": "git archive of tag v0.2.0, extracted to an isolated temporary directory and imported in a separate Python process",
+    "generation_method": "Executed against the public v0.2.0 release source in an isolated Python process with matched execution semantics, on CPU in evaluation mode with the deterministic weight construction recorded in weights.",
+    "independent_of_production": false,
+    "independent_note": "Public release parity proves matched public software behaviour for this pinned pyKT backend version. It is NOT an independent mathematical correctness proof and NOT parity with the private historical implementation.",
+    "fixture_content_sha256_of_expected_block": "b3d733094db113c8424db0a3cf682347b8031ada9cb9c1583a6c6247ac8cd72d",
+    "generation_source": "public release tag v0.2.0, extracted with 'git archive --format=zip' into an isolated temporary directory and executed in a separate Python process",
+    "import_origin_verification": {
+      "method": "The reference process records the __file__ of every loaded kclearner module and the regeneration utility refuses the result if any module was loaded from outside the reference tree.",
+      "reference_tree": "<public_release_root>/src",
+      "verified": true
+    }
+  },
+  "validation_scope": [
+    "per-row logit and probability",
+    "the pre-run value memory read shared by every row of one bundle",
+    "the final value memory per learner",
+    "the run segmentation",
+    "the attention, read, concept, and memory checksums"
+  ],
+  "expected": {
+    "rows": [
+      {
+        "row_index": 0,
+        "learner_index": 0,
+        "solving_id": 1,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 1,
+        "problem_idx": 0,
+        "correct": 1,
+        "kc_ids": [
+          0,
+          1
+        ],
+        "probability": 0.503954291343689,
+        "logit": 0.015817435458302498,
+        "attention_checksum": 1.0,
+        "read_checksum": 0.05021794140338898,
+        "concept_checksum": 0.0,
+        "memory_checksum": 0.20100000500679016
+      },
+      {
+        "row_index": 1,
+        "learner_index": 0,
+        "solving_id": 1,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 1,
+        "problem_idx": 1,
+        "correct": 0,
+        "kc_ids": [
+          1
+        ],
+        "probability": 0.5040381550788879,
+        "logit": 0.016153013333678246,
+        "attention_checksum": 1.0,
+        "read_checksum": 0.050151847302913666,
+        "concept_checksum": 0.0,
+        "memory_checksum": 0.20100000500679016
+      },
+      {
+        "row_index": 2,
+        "learner_index": 0,
+        "solving_id": 2,
+        "run_id": 1,
+        "run_start": 2,
+        "run_end": 2,
+        "problem_idx": 2,
+        "correct": 1,
+        "kc_ids": [],
+        "probability": 0.5046833157539368,
+        "logit": 0.01873382367193699,
+        "attention_checksum": 1.0,
+        "read_checksum": -0.015477116219699383,
+        "concept_checksum": 0.0,
+        "memory_checksum": -0.06331567466259003
+      },
+      {
+        "row_index": 3,
+        "learner_index": 1,
+        "solving_id": 3,
+        "run_id": 2,
+        "run_start": 3,
+        "run_end": 3,
+        "problem_idx": 3,
+        "correct": 0,
+        "kc_ids": [
+          2
+        ],
+        "probability": 0.5028173923492432,
+        "logit": 0.011269571259617805,
+        "attention_checksum": 1.0,
+        "read_checksum": 0.049519285559654236,
+        "concept_checksum": 0.0,
+        "memory_checksum": 0.20100000500679016
+      },
+      {
+        "row_index": 4,
+        "learner_index": 1,
+        "solving_id": 4,
+        "run_id": 3,
+        "run_start": 4,
+        "run_end": 4,
+        "problem_idx": 4,
+        "correct": 1,
+        "kc_ids": [
+          0
+        ],
+        "probability": 0.5053888559341431,
+        "logit": 0.02155621536076069,
+        "attention_checksum": 1.0,
+        "read_checksum": 0.018689624965190887,
+        "concept_checksum": 0.0,
+        "memory_checksum": 0.07134363055229187
+      }
+    ],
+    "runs": [
+      {
+        "learner_index": 0,
+        "solving_id": 1,
+        "row_positions": [
+          0,
+          1
+        ]
+      },
+      {
+        "learner_index": 0,
+        "solving_id": 2,
+        "row_positions": [
+          2
+        ]
+      },
+      {
+        "learner_index": 1,
+        "solving_id": 3,
+        "row_positions": [
+          3
+        ]
+      },
+      {
+        "learner_index": 1,
+        "solving_id": 4,
+        "row_positions": [
+          4
+        ]
+      }
+    ],
+    "final_memory": {
+      "0": [
+        0.0017866948619484901,
+        0.05769013985991478,
+        -0.04142194241285324,
+        0.018900524824857712,
+        -0.07639020681381226,
+        -0.0324007123708725,
+        0.022728130221366882,
+        0.06661630421876907,
+        -0.08095584809780121,
+        -0.02830059640109539,
+        0.015860801562666893,
+        0.07564771175384521,
+        -0.019456107169389725,
+        0.02407647855579853,
+        -0.0635514184832573,
+        -0.019097700715065002,
+        -0.025206923484802246,
+        0.029710762202739716,
+        0.07355578243732452,
+        -0.008698932826519012,
+        -0.10349930077791214,
+        -0.05956448242068291,
+        -0.005382927134633064,
+        0.038850340992212296,
+        0.0304286889731884,
+        -0.05611882358789444,
+        -0.011669235303997993,
+        0.048601120710372925,
+        -0.047457437962293625,
+        -0.0036217812448740005,
+        0.052810754626989365,
+        -0.04685944318771362
+      ],
+      "1": [
+        0.017607130110263824,
+        0.0660465881228447,
+        -0.04760649800300598,
+        -0.010650284588336945,
+        -0.05836494266986847,
+        -0.014003485441207886,
+        0.03402125462889671,
+        0.08263573795557022,
+        -0.07762106508016586,
+        -0.03092505969107151,
+        0.017235375940799713,
+        0.05415574833750725,
+        0.0065766628831624985,
+        0.050122082233428955,
+        -0.06340333074331284,
+        -0.014940643683075905,
+        -0.013191170990467072,
+        0.03465800732374191,
+        0.08274882286787033,
+        -0.04263489693403244,
+        -0.08918413519859314,
+        -0.044849686324596405,
+        0.002552717924118042,
+        0.05087319016456604,
+        0.05094865709543228,
+        -0.06294986605644226,
+        -0.014365172013640404,
+        0.02260473743081093,
+        -0.024333728477358818,
+        0.019510552287101746,
+        0.06877905130386353,
+        -0.046611953526735306
+      ]
+    },
+    "weight_identity": {
+      "seed": 42,
+      "formula": "lattice: v(n) = ((n * 37 + seed * 101) % 211 - 105) / 1000.0, applied over the flattened parameter of each tensor in sorted state_dict key order",
+      "state_dict_sha256": "0447cf3b4ac00186b1c24b108a0b335d52fd36516a241e884f5cbd44e0831049"
+    }
+  }
+}

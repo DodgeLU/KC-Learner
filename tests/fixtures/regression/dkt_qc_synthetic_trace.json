@@ -1,0 +1,330 @@
+{
+  "fixture_id": "dkt_qc_synthetic_trace",
+  "title": "DKT-QC deterministic inference trace on a small synthetic sequence",
+  "dataset_semantics": "assistments_compatible",
+  "model": {
+    "name": "dkt_qc",
+    "family": "dkt_qc",
+    "n_items": 5,
+    "n_kcs": 3,
+    "config": {
+      "emb_size": 8,
+      "dropout": 0.1
+    }
+  },
+  "weights": {
+    "seed": 42,
+    "formula": "lattice: v(n) = ((n * 37 + seed * 101) % 211 - 105) / 1000.0, applied over the flattened parameter of each tensor in sorted state_dict key order",
+    "construction": "Every parameter and buffer of the pyKT backend is overwritten, so the weights depend only on the seed, the declared model configuration, and the backend parameter layout."
+  },
+  "execution": {
+    "kind": "neural",
+    "rows": [
+      {
+        "student_idx": 0,
+        "problem_idx": 0,
+        "correct": 1,
+        "solving_id": 1,
+        "tag_idxs": [
+          0
+        ],
+        "interaction_id": "syn-neural-000"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 1,
+        "correct": 0,
+        "solving_id": 1,
+        "tag_idxs": [
+          1,
+          1
+        ],
+        "interaction_id": "syn-neural-001"
+      },
+      {
+        "student_idx": 0,
+        "problem_idx": 2,
+        "correct": 1,
+        "solving_id": 2,
+        "tag_idxs": [],
+        "interaction_id": "syn-neural-002"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 3,
+        "correct": 0,
+        "solving_id": 3,
+        "tag_idxs": [
+          2
+        ],
+        "interaction_id": "syn-neural-003"
+      },
+      {
+        "student_idx": 1,
+        "problem_idx": 4,
+        "correct": 1,
+        "solving_id": 4,
+        "tag_idxs": [
+          0
+        ],
+        "interaction_id": "syn-neural-004"
+      }
+    ]
+  },
+  "comparison": {
+    "prediction_atol": 1e-06,
+    "prediction_rtol": 1e-06,
+    "state_atol": 1e-06,
+    "state_rtol": 1e-06,
+    "dtype": "float32",
+    "note": "The PyTorch backend runs in float32 on CPU. Bitwise identity across PyTorch versions, platforms, and BLAS builds is NOT claimed."
+  },
+  "provenance": {
+    "class": "public_release_reference",
+    "reference_release": "v0.2.0",
+    "reference_commit": "1a02bbb9b0d5775c230d087b51fcde2f82938378",
+    "reference_source_origin": "git archive of tag v0.2.0, extracted to an isolated temporary directory and imported in a separate Python process",
+    "generation_method": "Executed against the public v0.2.0 release source in an isolated Python process with matched execution semantics, on CPU in evaluation mode with the deterministic weight construction recorded in weights.",
+    "independent_of_production": false,
+    "independent_note": "Public release parity proves matched public software behaviour for this pinned pyKT backend version. It is NOT an independent mathematical correctness proof and NOT parity with the private historical implementation.",
+    "fixture_content_sha256_of_expected_block": "4cdcef0a69053176094d1886341b2bffb8b0d89d30d1ec2901ad48fef4618862",
+    "generation_source": "public release tag v0.2.0, extracted with 'git archive --format=zip' into an isolated temporary directory and executed in a separate Python process",
+    "import_origin_verification": {
+      "method": "The reference process records the __file__ of every loaded kclearner module and the regeneration utility refuses the result if any module was loaded from outside the reference tree.",
+      "reference_tree": "<public_release_root>/src",
+      "verified": true
+    }
+  },
+  "validation_scope": [
+    "per-row logit and probability",
+    "the pre-run hidden state shared by every row of one bundle",
+    "the final recurrent state per learner",
+    "the run segmentation",
+    "the KC contribution checksum, which exercises the mean human-KC input and the duplicate-KC multiplicity"
+  ],
+  "expected": {
+    "rows": [
+      {
+        "row_index": 0,
+        "interaction_id": "syn-neural-000",
+        "learner_index": 0,
+        "learner_row": 0,
+        "solving_id": 1,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 1,
+        "problem_idx": 0,
+        "correct": 1,
+        "kc_ids": [
+          0
+        ],
+        "logit": 0.012000000104308128,
+        "probability": 0.5029999613761902,
+        "hidden_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kc_contribution_checksum": -0.11999998986721039
+      },
+      {
+        "row_index": 1,
+        "interaction_id": "syn-neural-001",
+        "learner_index": 0,
+        "learner_row": 1,
+        "solving_id": 1,
+        "run_id": 0,
+        "run_start": 0,
+        "run_end": 1,
+        "problem_idx": 1,
+        "correct": 0,
+        "kc_ids": [
+          1,
+          1
+        ],
+        "logit": 0.04899999871850014,
+        "probability": 0.5122475624084473,
+        "hidden_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kc_contribution_checksum": -0.00299999862909317
+      },
+      {
+        "row_index": 2,
+        "interaction_id": "syn-neural-002",
+        "learner_index": 0,
+        "learner_row": 2,
+        "solving_id": 2,
+        "run_id": 1,
+        "run_start": 2,
+        "run_end": 2,
+        "problem_idx": 2,
+        "correct": 1,
+        "kc_ids": [],
+        "logit": 0.08717550337314606,
+        "probability": 0.5217800736427307,
+        "hidden_pre": [
+          0.01980391889810562,
+          -0.021060526371002197,
+          0.006095186807215214,
+          0.02989223785698414,
+          -0.01814263127744198,
+          0.0003979436296503991,
+          -0.03896651789546013,
+          -0.014403429813683033
+        ],
+        "kc_contribution_checksum": 0.0
+      },
+      {
+        "row_index": 3,
+        "interaction_id": "syn-neural-003",
+        "learner_index": 1,
+        "learner_row": 0,
+        "solving_id": 3,
+        "run_id": 2,
+        "run_start": 3,
+        "run_end": 3,
+        "problem_idx": 3,
+        "correct": 0,
+        "kc_ids": [
+          2
+        ],
+        "logit": -0.08799999952316284,
+        "probability": 0.478014200925827,
+        "hidden_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kc_contribution_checksum": 0.04399999976158142
+      },
+      {
+        "row_index": 4,
+        "interaction_id": "syn-neural-004",
+        "learner_index": 1,
+        "learner_row": 1,
+        "solving_id": 4,
+        "run_id": 3,
+        "run_start": 4,
+        "run_end": 4,
+        "problem_idx": 4,
+        "correct": 1,
+        "kc_ids": [
+          0
+        ],
+        "logit": -0.04908475652337074,
+        "probability": 0.4877312481403351,
+        "hidden_pre": [
+          0.01344832219183445,
+          -0.018985893577337265,
+          0.011273686774075031,
+          0.013841407373547554,
+          -0.005368825048208237,
+          -0.0034179899375885725,
+          -0.0309394933283329,
+          -0.0016674291109666228
+        ],
+        "kc_contribution_checksum": -0.11999998986721039
+      }
+    ],
+    "runs": [
+      {
+        "learner_index": 0,
+        "solving_id": 1,
+        "row_positions": [
+          0,
+          1
+        ]
+      },
+      {
+        "learner_index": 0,
+        "solving_id": 2,
+        "row_positions": [
+          2
+        ]
+      },
+      {
+        "learner_index": 1,
+        "solving_id": 3,
+        "row_positions": [
+          3
+        ]
+      },
+      {
+        "learner_index": 1,
+        "solving_id": 4,
+        "row_positions": [
+          4
+        ]
+      }
+    ],
+    "final_state": {
+      "0": {
+        "h": [
+          0.026257101446390152,
+          -0.02842121198773384,
+          0.0014199553988873959,
+          0.040243715047836304,
+          -0.02440856210887432,
+          0.005732533521950245,
+          -0.048821792006492615,
+          -0.023183124139904976
+        ],
+        "c": [
+          0.05118207633495331,
+          -0.05436085909605026,
+          0.0028813807293772697,
+          0.07922826707363129,
+          -0.051737070083618164,
+          0.011456781066954136,
+          -0.09597115963697433,
+          -0.04356983304023743
+        ]
+      },
+      "1": {
+        "h": [
+          0.02509911358356476,
+          -0.029106339439749718,
+          0.000543856353033334,
+          0.03362812101840973,
+          -0.022984923794865608,
+          0.01095691230148077,
+          -0.046444397419691086,
+          -0.02086889185011387
+        ],
+        "c": [
+          0.04881707578897476,
+          -0.05622848868370056,
+          0.001086758216843009,
+          0.06647846847772598,
+          -0.04910250008106232,
+          0.021860016509890556,
+          -0.09223905950784683,
+          -0.038675639778375626
+        ]
+      }
+    },
+    "weight_identity": {
+      "seed": 42,
+      "formula": "lattice: v(n) = ((n * 37 + seed * 101) % 211 - 105) / 1000.0, applied over the flattened parameter of each tensor in sorted state_dict key order",
+      "state_dict_sha256": "2385d67b420c1e9a878f818da5d4d6e92530fd7f6f810f4c03b54931905d792e"
+    }
+  }
+}

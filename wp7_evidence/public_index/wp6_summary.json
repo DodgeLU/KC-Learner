@@ -1,0 +1,121 @@
+{
+  "summary_id": "kclearner_public_evidence_wp6_v1",
+  "manuscript": "SOFTX-D-26-01417",
+  "sanitized": true,
+  "source_evidence": [
+    "wp6_evidence/wp6_a_matched_overhead_20261210/timed/aggregate.json",
+    "wp6_evidence/wp6_a_matched_overhead_20261210/closeout/wp6_a_closeout_results.json",
+    "wp6_evidence/wp6_c_learner_scalability_20261210_attempt3/timed/aggregate.json",
+    "wp6_evidence/wp6_c_learner_scalability_20261210_attempt3/verify_report.json"
+  ],
+  "wp6_a_matched_overhead": {
+    "evidence_level": "measured",
+    "workload": {"model": "irt", "dataset": "corrected EdNet", "matched_workload_interactions": 923332, "train_rows": 806148, "valid_rows": 117184},
+    "recipe_hash": "b46b14f4aaac3ffd3efd71b1c9e457169003094d22ac8b788e0a0a3714fd4c71",
+    "problem_oov_semantics_id": "legacy_problem_oov_sentinel_aliasing_v1",
+    "status": "ACCEPTED_G2_CLOSED_AT_APPROVED_SCOPE",
+    "arms": {
+      "lightweight": "streaming IRT without the audited experiment infrastructure",
+      "audited": "formal IRT experiment path"
+    },
+    "wall_seconds": {
+      "lightweight_observations": [47.79250870004762, 42.885562300041784, 49.78859300003387],
+      "lightweight_median": 47.79250870004762,
+      "audited_observations": [54.72406570002204, 51.43717900000047, 175.55280770000536],
+      "audited_median": 54.72406570002204,
+      "relative_overhead_fraction": 0.14503438276232425,
+      "note": "All observations are retained, including the 175.55 s observation; no causal explanation is assigned."
+    },
+    "peak_working_set_mib": {
+      "lightweight_median": 1123.94921875,
+      "audited_median": 1122.55078125,
+      "relative_difference_percent": -0.12442176894390941
+    },
+    "throughput": {
+      "evidence_level": "derived",
+      "denominator": "923332 executed TRAIN + VALID interactions",
+      "lightweight_rows_per_second": 19319.59683880499,
+      "audited_rows_per_second_derived": 16872.503681677805,
+      "note": "The audited throughput is derived as 923332 / audited median wall time; it is not a newly measured result."
+    },
+    "equivalence": {
+      "scientific_qualification": "PASS",
+      "checkpoints_identical": true,
+      "checkpoint_sha256": "a86f97ca5dfdf53f2c4865cf763ebbc811076614ed0d681f351094b439f8f79f",
+      "checkpoint_matches_wp5e_irt": true,
+      "valid_metrics_exact_wp5e_reproduction": true,
+      "valid_metrics": {"auc": 0.7092310854884188, "nll": 0.5698934937499427, "brier": 0.19305961804958133, "n": 117184},
+      "formal_freeze_id": "67771ee29057ab409c5b1818979205e195d9a041c663dbf95b3263c2de18d0e4"
+    },
+    "measurement_boundaries": {
+      "memory": "PeakWorkingSetSize of the main Python process, lifetime high-water mark; child processes excluded",
+      "wall_time": "parent perf_counter around a fresh child interpreter, identical for both arms",
+      "excluded_from_overhead_claim": ["deterministic prediction-trace hashing", "formal VALID replay", "TEST authorization and scoring"],
+      "gpu_memory": "not measured (no CUDA device)"
+    },
+    "limitations": [
+      "peak working set is the main Python process only",
+      "GPU memory was not measured",
+      "the dataset logical identity metadata is consumed, not independently recomputed",
+      "one retained timing observation is an outlier without a supported causal explanation",
+      "the audited throughput is derived, not newly measured"
+    ]
+  },
+  "wp6_c_learner_scalability": {
+    "evidence_level": "measured",
+    "experiment": "streaming IRT TRAIN/VALID scalability on nested corrected EdNet cohorts (1000, 10000 learners; 5000 reused from WP6-A)",
+    "status": "COMPLETED",
+    "order": ["1k-R1", "10k-R1", "10k-R2", "1k-R2", "1k-R3", "10k-R3"],
+    "cohorts": {
+      "1000": {
+        "slots": ["1k-R1", "1k-R2", "1k-R3"],
+        "train_rows": 145812,
+        "valid_rows": 21208,
+        "interactions": 167020,
+        "wall_seconds_observations": [10.796747699998377, 12.812716299995373, 21.657526199996937],
+        "wall_seconds_median": 12.812716299995373,
+        "peak_working_set_mib_median": 294.39453125,
+        "throughput_rows_per_second": 13035.487252617957,
+        "checkpoints_identical_within_cohort": true,
+        "checkpoint_sha256": "5a369310b777578dfaa56ec4746dc6b59ec91918211a7913c0f60734c3691ae3",
+        "scientific_metrics_identical_within_cohort": true,
+        "valid_metrics": {"auc": 0.673144311429383, "brier": 0.20271356200178875, "nll": 0.5921265886344981, "n": 21208}
+      },
+      "10000": {
+        "slots": ["10k-R1", "10k-R2", "10k-R3"],
+        "train_rows": 1414490,
+        "valid_rows": 204567,
+        "interactions": 1619057,
+        "wall_seconds_observations": [65.82932530000107, 144.60795179999695, 75.67933419999463],
+        "wall_seconds_median": 75.67933419999463,
+        "peak_working_set_mib_median": 1903.1953125,
+        "throughput_rows_per_second": 21393.647514411074,
+        "checkpoints_identical_within_cohort": true,
+        "checkpoint_sha256": "86f21c28822c1e70bc2a2d3c298b5f73b6a7b5f3fda028dbbfcca7558e296bd5",
+        "scientific_metrics_identical_within_cohort": true,
+        "valid_metrics": {"auc": 0.7247790650784612, "brier": 0.1896413443806143, "nll": 0.5618055379157045, "n": 204567}
+      },
+      "5000_reference_reused": {
+        "reused_from": "WP6-A lightweight",
+        "interactions": 923332,
+        "train_rows": 806148,
+        "valid_rows": 117184,
+        "wall_seconds_median": 47.79250870004762,
+        "peak_working_set_mib_median": 1123.94921875,
+        "throughput_rows_per_second": 19319.59683880499,
+        "reuse_qualified_by": "verify_report.five_k_reuse"
+      }
+    },
+    "cross_cohort_note": "Different cohorts are different workloads. The WP5-E VALID anchor is not applied to 1k or 10k.",
+    "measurement_boundaries": {
+      "excluded": ["cohort construction", "preprocessing", "TEST authorization and scoring", "formal freeze and formal VALID replay"],
+      "memory": "PeakWorkingSetSize of the main Python process, lifetime high-water mark; child processes excluded",
+      "wall_time": "parent perf_counter around a subprocess of a fresh child interpreter, identical to WP6-A"
+    },
+    "limitations": [
+      "three repetitions per cohort; no confidence intervals",
+      "peak working set is the main Python process only",
+      "cohorts are nested prefixes of the same pilot source, not independent populations"
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "arms": {
+    "formal": "formal audited experiment path",
+    "lightweight": "matched lightweight core path (fit_neural), not the public smoke CLI; retains shared dataset verification and checkpoint selection"
+  },
+  "evidence_level": "measured",
+  "execution": {
+    "all_workers_exit_code_zero": true,
+    "fixed_interleaved_order": [
+      "L",
+      "F",
+      "F",
+      "L",
+      "L",
+      "F"
+    ],
+    "fresh_artifacts_independently_created_by_each_formal_repetition": [
+      "checkpoint",
+      "freeze manifest",
+      "provenance",
+      "metadata",
+      "training log"
+    ],
+    "fresh_child_process_per_repetition": true,
+    "identical_initial_and_selected_model_state": true,
+    "identical_valid_metrics": true,
+    "identical_valid_prediction_count": 2100,
+    "median_difference_absolute_seconds": 0.05245229999854928,
+    "median_difference_relative_percent": 0.5093909113199591,
+    "primary_metric": "wall_seconds",
+    "repetitions_per_arm": 3,
+    "scientific_consistency_assertions_failed": 0,
+    "scientific_consistency_assertions_total": 408,
+    "stale_or_shared_artifacts_reused": false
+  },
+  "limitations": [
+    "Descriptive measurements for a single synthetic workload, one model, one seed, one GPU.",
+    "No statistical significance or equivalence is claimed.",
+    "No universal overhead bound below 1% is claimed.",
+    "No GPU acceleration relative to CPU is claimed or measured.",
+    "No real-data GPU performance is claimed.",
+    "Equal total process-level GPU memory between arms is not claimed.",
+    "Zero TEST-file byte access is not claimed; TEST file bytes are hashed for manifest verification.",
+    "CUDA allocated and reserved values describe PyTorch allocator statistics only.",
+    "CPU peak working set is the main process lifetime peak, not an interval-specific or process-tree memory measurement.",
+    "The lightweight arm retains shared dataset verification and checkpoint selection; it is not a completely audit-free baseline.",
+    "Three repetitions per arm; no confidence intervals."
+  ],
+  "manuscript": "SOFTX-D-26-01417",
+  "measurement_boundaries": {
+    "cuda_memory": "PyTorch allocator statistics (allocated and reserved)",
+    "lightweight_arm": "retains shared dataset verification and checkpoint-selection procedures; it is not a completely audit-free PyTorch baseline",
+    "memory": "main-process lifetime peak working set (Windows); not interval-specific and not a process-tree measurement",
+    "wall_time": "parent timer around a fresh child interpreter, identical for both arms"
+  },
+  "measurements": {
+    "formal": {
+      "cuda_peak_allocated_mib": {
+        "max": 36.37744140625,
+        "median": 36.37744140625,
+        "min": 36.37744140625,
+        "observations": [
+          36.37744140625,
+          36.37744140625,
+          36.37744140625
+        ]
+      },
+      "cuda_peak_reserved_mib": {
+        "max": 50.0,
+        "median": 50.0,
+        "min": 50.0,
+        "observations": [
+          50.0,
+          50.0,
+          50.0
+        ]
+      },
+      "main_process_peak_working_set_mib": {
+        "max": 1232.08203125,
+        "median": 1231.39453125,
+        "min": 1230.93359375,
+        "observations": [
+          1232.08203125,
+          1230.93359375,
+          1231.39453125
+        ]
+      },
+      "wall_seconds": {
+        "max": 10.49199569999837,
+        "median": 10.349514699999418,
+        "min": 10.29262799999924,
+        "observations": [
+          10.49199569999837,
+          10.349514699999418,
+          10.29262799999924
+        ]
+      }
+    },
+    "lightweight": {
+      "cuda_peak_allocated_mib": {
+        "max": 36.37744140625,
+        "median": 36.37744140625,
+        "min": 36.37744140625,
+        "observations": [
+          36.37744140625,
+          36.37744140625,
+          36.37744140625
+        ]
+      },
+      "cuda_peak_reserved_mib": {
+        "max": 50.0,
+        "median": 50.0,
+        "min": 50.0,
+        "observations": [
+          50.0,
+          50.0,
+          50.0
+        ]
+      },
+      "main_process_peak_working_set_mib": {
+        "max": 1225.0,
+        "median": 1224.66796875,
+        "min": 1223.6875,
+        "observations": [
+          1223.6875,
+          1225.0,
+          1224.66796875
+        ],
+        "relative_difference_percent_vs_formal": 0.5492560164585426
+      },
+      "wall_seconds": {
+        "max": 10.403889899997012,
+        "median": 10.297062400000868,
+        "min": 10.247810700002447,
+        "observations": [
+          10.403889899997012,
+          10.297062400000868,
+          10.247810700002447
+        ],
+        "relative_difference_percent_vs_formal": 0.5093909113199591
+      }
+    }
+  },
+  "sanitized": true,
+  "source_evidence": [
+    "authoritative final G-3 fresh-lifecycle session summary (retained locally, outside this repository)"
+  ],
+  "source_identity": {
+    "dataset": {
+      "dataset_id": "assistments2017",
+      "dataset_logical_hash": "dbfe4a4cb9b98b384edf7910a9a7df3668f56a7b065f2a9566b3a89eeab6a4ae",
+      "kind": "synthetic ASSISTments-2017-schema dataset",
+      "split_file_sha256": {
+        "test": "0870e12ea2db3778b84dcf458914580960b7647ea039470051e75a88dc98c5a7",
+        "train": "17256bd099244c3766f417e5a5031f8fc68db2b4f9364b8f3cee170a77c7566b",
+        "valid": "97799a264231efcfe2a741c0b7af8212a8fc4f5a781a57bf716cb187999fdec5"
+      },
+      "test_file_note": "The TEST file bytes are part of the manifest verification hash in both arms. No TEST rows were parsed, predicted or scored."
+    },
+    "development_source": {
+      "kclearner_version": "0.2.0",
+      "note": "This is the development source identity. It is not a final release identity.",
+      "origin": "current source tree (repository src/kclearner)"
+    },
+    "environment": {
+      "cuda_available": true,
+      "gpu_compute_capability": "8.6",
+      "gpu_memory_gib": 8,
+      "gpu_name": "NVIDIA GeForce RTX 3060 Ti",
+      "numpy": "2.2.6",
+      "python_version": "3.10.18",
+      "torch_cuda_build": "12.6",
+      "torch_version": "2.13.0+cu126"
+    },
+    "model": {
+      "emb_size": 64,
+      "epochs": 1,
+      "hidden_size": 64,
+      "kind": "dkt_q",
+      "seed": 42
+    }
+  },
+  "summary_id": "kclearner_public_evidence_g3_v1",
+  "workload": {
+    "measured_scientific_interactions": 12000,
+    "recipe_hash": "aa05f083c1ba389aa172b697064eb73959da7ab6a4d72f97fd8e865b1c680f05",
+    "test_rows": 3000,
+    "total_interactions": 15000,
+    "train_rows": 9900,
+    "training_rows_sha256": "35fd1c845779ea2af8aefb4578b808cdebdb11a7869e73fbf6573f308cca81c1",
+    "valid_rows": 2100,
+    "valid_rows_sha256": "677eedb3d65f0eab87f2d3b41a32f8de60530d1c5ec8f7eb19ed55fd19ed7303"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "summary_id": "kclearner_public_evidence_wp5_v1",
+  "manuscript": "SOFTX-D-26-01417",
+  "sanitized": true,
+  "source_evidence": [
+    "wp5_evidence/wp5_a_impl_comparison/wp5_a_final_results.json",
+    "wp5_evidence/wp5_final_closeout/wp5_final_results.json",
+    "wp5_evidence/wp5_f_g6_20261210_retry1/g6_pykt_multikc_structural.json"
+  ],
+  "wp5_a_problem_oov_sensitivity": {
+    "evidence_level": "measured",
+    "experiment": "problem-OOV sensitivity, legacy versus neutral semantics, ASSISTments 2017, IRT and AR-KT",
+    "status": "READY_FOR_RESEARCH_GPT_ACCEPTANCE",
+    "population": {
+      "paired_interactions": 85741,
+      "metric_eligible_paired": 84792,
+      "only_in_legacy": 0,
+      "only_in_neutral": 0
+    },
+    "structural": {
+      "test_problem_oov_rows": 949,
+      "metric_eligible_problem_oov_rows": 0,
+      "affected_learners": 66,
+      "learners_with_eligible_rows_after_last_oov": 50,
+      "eligible_rows_after_last_oov": 1026,
+      "train_problem_oov_rows": 0,
+      "valid_problem_oov_rows": 0,
+      "train_rows": 299907,
+      "valid_rows": 42847
+    },
+    "tolerance": {"absolute": 1e-12, "status": "PROPOSED"},
+    "test_metrics": {
+      "irt_legacy": {"auc": 0.7389947449183004, "nll": 0.5972468190288996, "brier": 0.20519602268013273, "n": 84792},
+      "irt_neutral": {"auc": 0.7389986532778225, "nll": 0.597250976415874, "brier": 0.20519735208040746, "n": 84792},
+      "ar_kt_legacy": {"auc": 0.7464182137412253, "nll": 0.5912318108655978, "brier": 0.2025916427683828, "n": 84792},
+      "ar_kt_neutral": {"auc": 0.746421310942448, "nll": 0.5912366404404014, "brier": 0.20259353584652398, "n": 84792},
+      "neutral_minus_legacy": {
+        "irt": {"auc": 3.9083595221311995e-06, "nll": 4.157386974346089e-06, "brier": 1.329400274696635e-06},
+        "ar_kt": {"auc": 3.09720122271262e-06, "nll": 4.829574803522085e-06, "brier": 1.8930781412185294e-06}
+      }
+    },
+    "valid_metrics": {
+      "irt": {"auc": 0.7522029502250409, "nll": 0.5857616959519704, "brier": 0.20012696681119208, "n": 42847},
+      "ar_kt": {"auc": 0.7577401961688726, "nll": 0.58065919707594, "brier": 0.19795394487234544, "n": 42847}
+    },
+    "paired_differences_neutral_minus_legacy": {
+      "note": "Every exact nonzero difference also exceeds 1e-12. 1387 metric-eligible predictions changed although only 949 rows are problem-OOV, because a changed state carries into later interactions.",
+      "irt_p_global": {"exact_nonzero": 1387, "exceeding_tolerance": 1387, "negative": 1387, "positive": 0, "max_abs": 0.022063303665856626},
+      "irt_theta_pre": {"exact_nonzero": 1387, "exceeding_tolerance": 1387, "max_abs": 0.09354154653634728},
+      "irt_theta_post": {"exact_nonzero": 1387, "exceeding_tolerance": 1387, "max_abs": 0.09244384966145919},
+      "irt_b_pre_post": {"exact_nonzero": 0, "exceeding_tolerance": 0, "max_abs": 0.0},
+      "arkt_p_art": {"exact_nonzero": 1387, "exceeding_tolerance": 1387, "negative": 1387, "positive": 0, "max_abs": 0.0316207926207116},
+      "arkt_r_post_pre": {"exact_nonzero": 894, "exceeding_tolerance": 894, "negative": 114, "positive": 780, "max_abs": 0.04822771038529836},
+      "arkt_r_post_post": {"exact_nonzero": 1387, "exceeding_tolerance": 1387, "negative": 111, "positive": 1276, "max_abs": 0.03530972083045508}
+    },
+    "checkpoint_numeric_comparison": {
+      "mode": "train_only_npz_numeric",
+      "all_arrays_exactly_equal": true,
+      "max_abs_difference": 0.0,
+      "tolerance_rule": "abs(legacy - neutral) <= atol + rtol * abs(neutral), atol=1e-12, rtol=1e-10",
+      "note": "Four independent deterministic TRAIN executions with identical numeric contents per model family. This is not checkpoint sharing. Byte digests are provenance only."
+    },
+    "identity_evidence": {
+      "evidence_level": "recorded_identity",
+      "dataset_logical_hash": "de35b91ee7e80cae678da446626ec0c55b432287221b3c9deed53eac3374683d",
+      "seed": 42,
+      "distinct_freeze_ids": 4,
+      "recipe_hash": {
+        "irt": "b46b14f4aaac3ffd3efd71b1c9e457169003094d22ac8b788e0a0a3714fd4c71",
+        "ar_kt": "c6190a1196a6eea95c7abf54f2b76a689a527294390ea21e9e7d85cadc3ec5e3"
+      },
+      "irt": {
+        "legacy": {"freeze_id": "bd29f9c900460cbdbddb478b4566a7695671095e3335679817a3b7cfa5f8434f", "config_hash": "628caa2756b4895a429c27046ccf05fb89bcc15e0dc3648b098d8f8dbdb8b35c", "protocol_id": "ASSISTMENTS2017_MAIN_V1", "problem_oov_semantics_id": "legacy_problem_oov_sentinel_aliasing_v1"},
+        "neutral": {"freeze_id": "f6bf000df60b4e5af3650a66f4dac5393aa495d55424bbb789ce0a72e1755d1c", "config_hash": "2671dea89806a86cf9debfb17b23c5159386c25aed38527724f5db2449ab5685", "protocol_id": "ASSISTMENTS2017_MAIN_V1_OOV_NEUTRAL_V1", "problem_oov_semantics_id": "problem_oov_neutral_difficulty_v1"}
+      },
+      "ar_kt": {
+        "legacy": {"freeze_id": "5627ae4bc5ce0bf2d8377999fa182d1b15599b577cdc4e39a589aaeb3c3475d0", "config_hash": "8ac20819346cb5c361fc2869a861e68ec3155beae67f01ad8b8cefcedcc27317", "protocol_id": "ASSISTMENTS2017_MAIN_V1", "problem_oov_semantics_id": "legacy_problem_oov_sentinel_aliasing_v1"},
+        "neutral": {"freeze_id": "cb30812bda105870420121cf27f3f1bf895c59c210cf641bcab234881c8aba3b", "config_hash": "e1fea5c10dd2a93acf862ec8b77312af9e409e9769418aa9165d010e226e4e3", "protocol_id": "ASSISTMENTS2017_MAIN_V1_OOV_NEUTRAL_V1", "problem_oov_semantics_id": "problem_oov_neutral_difficulty_v1"}
+      }
+    },
+    "execution_costs_seconds": {
+      "evidence_level": "measured",
+      "train_valid_total": 268.52,
+      "test_total": 312.56
+    },
+    "interpretation": "Aggregate metric differences are on the order of 1e-6 while 1387 individual interactions differ, up to 0.094 in theta. Aggregate smallness does not imply homogeneous per-interaction effects. The corrected semantics is the scientifically correct definition; the observed TEST differences are neither a demonstrated improvement nor a degradation.",
+    "limitations": [
+      "single seed",
+      "no confidence intervals",
+      "no TEST ground-truth re-audit in this step",
+      "the 1e-12 tolerance is proposed, not fixed by the plan",
+      "neural DKT-Q/QC and DKVMN-Q/QC evidence is synthetic negative controls only"
+    ]
+  },
+  "wp5_e_reference_evaluation": {
+    "evidence_level": "measured",
+    "experiment": "reference predictive evaluation (G-7)",
+    "assistments": {
+      "protocol": "ASSISTMENTS2017_MAIN_V1_OOV_NEUTRAL_V1",
+      "dataset_logical_hash": "de35b91ee7e80cae678da446626ec0c55b432287221b3c9deed53eac3374683d",
+      "irt": {"freeze_id": "f6bf000df60b4e5af3650a66f4dac5393aa495d55424bbb789ce0a72e1755d1c", "test": {"auc": 0.7389986532778225, "nll": 0.597250976415874, "brier": 0.20519735208040746, "n": 84792}},
+      "ar_kt": {"freeze_id": "cb30812bda105870420121cf27f3f1bf895c59c210cf641bcab234881c8aba3b", "test": {"auc": 0.746421310942448, "nll": 0.5912366404404014, "brier": 0.20259353584652398, "n": 84792}}
+    },
+    "ednet": {
+      "protocol": "ednet_corrected_publication_v1",
+      "dataset_logical_hash": "a60371dab222a51e1ec5911edc916618fd18315d87a962224600fce3a1af6da2",
+      "cohort_hash": "d9bb296cef94ba4ca0fa80ac8da98b7179b537dbce14bcb7555d021423bcaf9b",
+      "seed": 42,
+      "problem_oov_semantics_id": "legacy_problem_oov_sentinel_aliasing_v1",
+      "irt": {
+        "freeze_id": "67771ee29057ab409c5b1818979205e195d9a041c663dbf95b3263c2de18d0e4",
+        "checkpoint_sha256": "a86f97ca5dfdf53f2c4865cf763ebbc811076614ed0d681f351094b439f8f79f",
+        "valid": {"auc": 0.7092310854884188, "nll": 0.5698934937499427, "brier": 0.19305961804958133, "n": 117184},
+        "test": {"auc": 0.7074323713174844, "nll": 0.5764822299446678, "brier": 0.19619723036888168, "n": 235031}
+      },
+      "ar_kt": {
+        "freeze_id": "f008925489b5a15cf3bc3c2fa878ac30bdcc8bde1f2f398839573024dd99e005",
+        "checkpoint_sha256": "136558ac3c484264b697e6fe1731aac1be235678f90bfb67169eb524e6a2feaf",
+        "valid": {"auc": 0.7134439971283507, "nll": 0.5672245001420205, "brier": 0.19194858340123463, "n": 117184},
+        "test": {"auc": 0.7128269070709307, "nll": 0.5733978821993096, "brier": 0.19491686803629274, "n": 235031}
+      }
+    },
+    "provenance": {"kclearner_version": "0.2.0", "python": "3.10.18", "device": "cpu"},
+    "wall_times_seconds": {
+      "evidence_level": "measured",
+      "train_valid": {"assistments_irt": 29.63, "assistments_ar_kt": 72.98, "ednet_ar_kt": 57.28, "ednet_irt": null},
+      "test": {"assistments_total": 312.56, "ednet_irt": 22.19, "ednet_ar_kt": 20.54, "ednet_total": 42.79}
+    },
+    "missing_measurements": ["the EdNet IRT TRAIN/VALID wall time was not measured"],
+    "limitations": ["the exact manuscript table columns remain a manuscript-side confirmation"]
+  },
+  "wp5_c_migration_audit": {
+    "evidence_level": "measured",
+    "gap": "G-5",
+    "irt": {
+      "metric_rows": 84792,
+      "test_auc": 0.7389947449183004,
+      "test_nll": 0.5972468190288996,
+      "test_brier": 0.20519602268013273,
+      "delta_auc": -8.531566417557812e-06,
+      "delta_nll": 4.232380894308996e-06,
+      "delta_brier": 2.263480557790354e-06,
+      "metric_row_delta": 0,
+      "valid_replay": "PASS",
+      "tolerance": 1e-09
+    },
+    "ar_kt_delta_auc": -5.415159496924282e-06,
+    "limitations": [
+      "no per-interaction bundle difference distribution exists in the recorded artifact",
+      "the per-interaction distribution is not established as mandatory",
+      "the EdNet migration comparison is a joint multi-variable migration (ordering, bundle, KC vocabulary), not a pure ordering ablation"
+    ]
+  },
+  "wp5_d_pykt_multikc_structure": {
+    "evidence_level": "measured",
+    "gaps": ["G-6", "G-15"],
+    "pykt_version": "0.0.38",
+    "columns_read": ["learner_id", "item_id", "kc_ids", "order"],
+    "labels_or_test_accessed": false,
+    "train": {"interactions": 806148, "multi_kc_interactions": 430282, "concept_positions": 1946007, "repeat_marker_positions": 1139859},
+    "valid": {"interactions": 117184, "multi_kc_interactions": 57564, "concept_positions": 272088, "repeat_marker_positions": 154904},
+    "combined": {"interactions": 923332, "multi_kc_interactions": 487846, "concept_positions": 2218095, "repeat_marker_positions": 1294763, "expansion_factor": 2.4022724220540392},
+    "wall_time_seconds": 77.930921,
+    "limitations": [
+      "structural positions are not actual model-scored targets, state-update counts, or computational overhead",
+      "no pyKT defect is identified or claimed"
+    ]
+  }
+}

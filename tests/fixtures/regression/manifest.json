@@ -1,0 +1,264 @@
+{
+  "schema": "kclearner.public_regression_fixtures.manifest/1",
+  "purpose": "Index of the public regression fixtures of KC-Learner. Every fixture is fully synthetic and publicly redistributable. This manifest is generated from the committed fixture files and never contains a real dataset, a real checkpoint, a private project path, or an author absolute path.",
+  "fixture_directory": "tests/fixtures/regression",
+  "public_test_entry_point": "tests/test_public_regression_fixtures.py",
+  "regeneration_utility": "tools/regenerate_regression_fixtures.py",
+  "regeneration_separation": "The regeneration utility is a separate program. It is never imported by any test, it refuses to write into this directory, and it requires an explicit --output-dir.",
+  "provenance_classes": {
+    "historical_private_reference": "Expected output came from a historical private reference implementation whose synthetic outputs are verifiably redistributable.",
+    "public_release_reference": "Expected output came from the public KC-Learner release v0.2.0 (commit 1a02bbb9b0d5775c230d087b51fcde2f82938378), executed in an isolated Python process with a verified import origin.",
+    "independent_mathematical_oracle": "Expected output came from the WP3.4 / WP3.5 independent scalar mathematical oracles, which import no production KC-Learner module.",
+    "current_implementation_snapshot": "Expected output came from the current working tree. It detects regressions but is NOT an independent correctness reference."
+  },
+  "counts_by_provenance_class": {
+    "independent_mathematical_oracle": 6,
+    "public_release_reference": 6
+  },
+  "fixture_count": 12,
+  "fixtures": [
+    {
+      "file": "ar_kt_assistments_compatible_skill_mean.json",
+      "fixture_id": "ar_kt_assistments_compatible_skill_mean",
+      "title": "AR-KT with the assistments_skill_mean residual rule on an ASSISTments-compatible synthetic sequence",
+      "model": "ar_kt",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": null,
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "7f20c7333e02b12d2da57828fe5738901cf03f14cf5d0edeb09dd159ffb6c5ca",
+      "file_sha256": "8ea52b5a35e93a1800aca5694c3f09c99d56f94bd79fe8e26ae5a9f60167e713",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "ar_kt_ednet_compatible_ednet_token.json",
+      "fixture_id": "ar_kt_ednet_compatible_ednet_token",
+      "title": "AR-KT with the ednet_token residual rule on an EdNet-compatible synthetic sequence",
+      "model": "ar_kt",
+      "secondary_model": null,
+      "dataset_semantics": "ednet_compatible",
+      "fixture_label": null,
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "ad8e37d0b173bcfcc05362b6082a03d498e031689bb0b267778864e0f5978f09",
+      "file_sha256": "1f86e1b1f317fbb82ff4f5c58fd5d6be652d0ce2b098675ac0d295f9bd4b6c7d",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "corrected_oov_mixed_bundle_known_index_0.json",
+      "fixture_id": "corrected_oov_mixed_bundle_known_index_0",
+      "title": "CORRECTED problem-OOV semantics in a mixed bundle: the known item at dense index 0 keeps its own last-write-wins item update and the problem-OOV row at the same dense index writes no real item difficulty",
+      "model": "irt",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": "corrected_oov_neutral_difficulty",
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "d933db14b54f5cd60805d9deb9fa7a461dc00a467e2d0f44fc2c058cc9cc7066",
+      "file_sha256": "db433c298dd16b06f6fc2f70c91afc5a79ef521e5e6a311d08bf943a8b3434d6",
+      "prior_revision": {
+        "work_package": "WP3.6-R",
+        "expected_block_sha256": "681679b7dd44b29989cf97f90dc840593ca787ad76c16fe70d02edeb46900c85",
+        "file_sha256": "18e807d4d76b3608f6b0568dea912facbd1aad87130cacc648026d539ca486d5"
+      },
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "corrected_oov_neutral_difficulty_ar_kt.json",
+      "fixture_id": "corrected_oov_neutral_difficulty_ar_kt",
+      "title": "CORRECTED problem-OOV semantics for AR-KT: the anchor probability uses the neutral difficulty while the knowledge-component residual innovation rule is unchanged",
+      "model": "ar_kt",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": "corrected_oov_neutral_difficulty",
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "355256b2776cfc8a9ab154442e620e9f75b5c8eb6b50361999c8b503206031c7",
+      "file_sha256": "7ef513a1280d62351a492eb525c615f2d44a7d1cf6aae51b52d74ee9a0264f98",
+      "prior_revision": {
+        "work_package": "WP3.6-R",
+        "expected_block_sha256": "6786236a17258921bda8d366bb97fa807076b8eef5d0307542a55d7fdf6abf97",
+        "file_sha256": "05ecf1e9d0064e61ddd32d6e7e8b14e5a7cb9ea7006f44b4f7896656f73ee57d"
+      },
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "corrected_oov_neutral_difficulty_irt.json",
+      "fixture_id": "corrected_oov_neutral_difficulty_irt",
+      "title": "CORRECTED problem-OOV semantics: a problem-OOV row reads a fixed neutral difficulty of 0.0 and never reads the aliased difficulty of the first real item",
+      "model": "irt",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": "corrected_oov_neutral_difficulty",
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "2e4db8f71232a475f58ba00f06cd2d627d9ff6d0881efcdf7a61f525d6c869ae",
+      "file_sha256": "9dfd12e6f4648100460854c1a70ee9382eb3d7cff8c79c6d3c4296c5e56a5054",
+      "prior_revision": {
+        "work_package": "WP3.6-R",
+        "expected_block_sha256": "5c679c7738d5778c0dfaae4b9d9c5eaa2ade5e3c0e2c20789b406aae4f7d03aa",
+        "file_sha256": "591822a281ad0a73ec7476fc5686ce98248b64417ba83bc8361a1938e6727ad5"
+      },
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "dkt_q_synthetic_trace.json",
+      "fixture_id": "dkt_q_synthetic_trace",
+      "title": "DKT-Q deterministic inference trace on a small synthetic sequence",
+      "model": "dkt_q",
+      "secondary_model": null,
+      "dataset_semantics": "ednet_compatible",
+      "fixture_label": null,
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "8c9d66876cc793cc21c4e4a37e1c95dd1ed7ea85fffda1e163bf0e478e8a3341",
+      "file_sha256": "978513be1caa33bc69147f29e2dd184547eadc696eedfe469368c632b49fba51",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-06,
+        "prediction_rtol": 1e-06,
+        "state_atol": 1e-06,
+        "state_rtol": 1e-06,
+        "dtype": "float32"
+      }
+    },
+    {
+      "file": "dkt_qc_synthetic_trace.json",
+      "fixture_id": "dkt_qc_synthetic_trace",
+      "title": "DKT-QC deterministic inference trace on a small synthetic sequence",
+      "model": "dkt_qc",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": null,
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "4cdcef0a69053176094d1886341b2bffb8b0d89d30d1ec2901ad48fef4618862",
+      "file_sha256": "06c60a8982be9763c86ee70fc39e30eaa86e98a06724b138b0bd1dbd87749274",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-06,
+        "prediction_rtol": 1e-06,
+        "state_atol": 1e-06,
+        "state_rtol": 1e-06,
+        "dtype": "float32"
+      }
+    },
+    {
+      "file": "dkvmn_q_synthetic_trace.json",
+      "fixture_id": "dkvmn_q_synthetic_trace",
+      "title": "DKVMN-Q deterministic inference trace on a small synthetic sequence",
+      "model": "dkvmn_q",
+      "secondary_model": null,
+      "dataset_semantics": "ednet_compatible",
+      "fixture_label": null,
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "b3d733094db113c8424db0a3cf682347b8031ada9cb9c1583a6c6247ac8cd72d",
+      "file_sha256": "873c4b3612850e51cbf34b2c03a588cc377632da90e0898eaacf7fb6ab38df72",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-06,
+        "prediction_rtol": 1e-06,
+        "state_atol": 1e-06,
+        "state_rtol": 1e-06,
+        "dtype": "float32"
+      }
+    },
+    {
+      "file": "dkvmn_qc_synthetic_trace.json",
+      "fixture_id": "dkvmn_qc_synthetic_trace",
+      "title": "DKVMN-QC deterministic inference trace on a small synthetic sequence",
+      "model": "dkvmn_qc",
+      "secondary_model": null,
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": null,
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "94ce310718d9496ee456caddfc4d662538fba193ca08a07b74e6b2577c62604c",
+      "file_sha256": "576a9184be576a1fdf7f672e77750d1b0b49930faddbf122a016063f5a01dd69",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-06,
+        "prediction_rtol": 1e-06,
+        "state_atol": 1e-06,
+        "state_rtol": 1e-06,
+        "dtype": "float32"
+      }
+    },
+    {
+      "file": "historical_oov_aliasing_behavior_irt_ar_kt.json",
+      "fixture_id": "historical_oov_aliasing_behavior_irt_ar_kt",
+      "title": "PRESERVED HISTORICAL DEFECT: the problem-OOV sentinel reads the difficulty of the first real item",
+      "model": "irt",
+      "secondary_model": "ar_kt",
+      "dataset_semantics": "assistments_compatible",
+      "fixture_label": "historical_oov_aliasing_behavior",
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "3c7e4621c8a61ea0dad823fb48fb50d81699dd7be61ca724e31757ee9ea94f00",
+      "file_sha256": "74f005f05510766790c409c8fc719229fc4994dd954f638e75b1a5e85abe1b61",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "irt_checkpoint_continuation.json",
+      "fixture_id": "irt_checkpoint_continuation",
+      "title": "IRT native checkpoint continuation reproduces the uninterrupted trajectory",
+      "model": "irt",
+      "secondary_model": null,
+      "dataset_semantics": "ednet_compatible",
+      "fixture_label": null,
+      "provenance_class": "public_release_reference",
+      "expected_block_sha256": "272e848aea79396c03639aef3e3c40a643a06bdcf7938221fb2c2e23533324a2",
+      "file_sha256": "8561bc544d94b401d5c99e9f391f8a159489d89b6a1b9d9b4c6135b4c6313d2b",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    },
+    {
+      "file": "irt_ednet_compatible_streaming.json",
+      "fixture_id": "irt_ednet_compatible_streaming",
+      "title": "IRT anchor on an EdNet-compatible synthetic multi-learner bundle sequence",
+      "model": "irt",
+      "secondary_model": null,
+      "dataset_semantics": "ednet_compatible",
+      "fixture_label": null,
+      "provenance_class": "independent_mathematical_oracle",
+      "expected_block_sha256": "e286d8e7625610c5ff9eea580c7c99fbc7b83983e43d068694fe02fb7aa2432d",
+      "file_sha256": "4012e10450a33bf5798b7f32515fb27285c9a6f6959de752f2b905f9ce44319e",
+      "comparison_tolerance": {
+        "prediction_atol": 1e-12,
+        "prediction_rtol": 1e-12,
+        "state_atol": 1e-12,
+        "state_rtol": 1e-12,
+        "dtype": "float64"
+      }
+    }
+  ]
+}

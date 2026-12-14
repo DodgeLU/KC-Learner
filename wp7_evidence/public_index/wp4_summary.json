@@ -1,0 +1,144 @@
+{
+  "summary_id": "kclearner_public_evidence_wp4_v1",
+  "manuscript": "SOFTX-D-26-01417",
+  "sanitized": true,
+  "source_evidence": [
+    "wp4_evidence/wp4_final_closeout/wp4_final_results.json",
+    "wp4_evidence/wp4_final_closeout/wp4_final_closeout.md"
+  ],
+  "source_note": "The WP4 evidence lives outside the KC-Learner repository in the local project workspace and is retained locally only. It is not published. This file copies accepted aggregate values from wp4_final_results.json.",
+  "qualification": {
+    "evidence_level": "measured",
+    "status": "NON_FORMAL",
+    "formal_identity": "NON_FORMAL (disclosed, not resolved)",
+    "statuses": {
+      "execution_outcome": "USER_RUN_PASS",
+      "experiment_completion": "TRAIN_VALID_EXPERIMENT_COMPLETE",
+      "formal_evidence_status": "NON_FORMAL",
+      "test_authorization": "P2_AUTHORIZED_AND_EXECUTED",
+      "final_experiment_evidence_status": "NON_FORMAL"
+    },
+    "why_non_formal": "The formal identity contract does not permit a truthful retrospective binding. The formal entry point executes TRAIN itself (FI-1) and the freeze requires a sealed formal dataset directory including the TEST role (FI-2). Reaching FORMAL would require retraining and a rebuilt sealed staging, not relabelling.",
+    "not_renamed_to_formal": true
+  },
+  "dataset": {
+    "name": "Algebra I 2005-2006",
+    "origin": "KDD Cup 2010 development release",
+    "redistribution": "not redistributed; only preparation code and hashes are publishable",
+    "source_rows_observed": 809694,
+    "eligible_rows": 607025,
+    "learners": 574,
+    "learner_units": 16048,
+    "atomic_kc_count": 112,
+    "composite_kc_count": 291,
+    "multi_kc_row_fraction": 0.31384868827478274,
+    "tie_groups": 2446,
+    "fallback_time_rows": 25851,
+    "item_count": 173113,
+    "problem_instances": 98694,
+    "split_design": "Design 2: VALID carved from the official TRAIN side (kclearner_design2_valid_carved_from_train_v1), deterministic and seedless"
+  },
+  "algebra_test_scope": {
+    "official_test_population_rows": 3967,
+    "missing_kc_exclusions": 1013,
+    "unseen_item_exclusions": 541,
+    "eligible_canonical_test_rows": 2954,
+    "scoreable_known_item_test_rows": 2413,
+    "coverage_of_official_population": 0.6082682127552307,
+    "coverage_of_eligible_canonical_role": 0.8168584969532837,
+    "join": {"primary_key": "Row", "matched_row_count": 3967, "missing_master_match_count": 0, "master_rows_without_test_counterpart": 0, "corroboration_disagreement_count": 0},
+    "excluded_rows_note": "The excluded rows are absent from the scoring population and from the replay history. No excluded response enters the committed history of any scored row and none was silently added.",
+    "exclusion_reason_attribution": "The missing rows are excluded by the frozen composite-KC eligibility rule (empty KC(Default)), not by the missing-step_time rule. This is documentary only; the populations and commitments are unchanged."
+  },
+  "model": {
+    "name": "AKT",
+    "provenance": "third-party: the actual installed pykt.models.akt.AKT implementation",
+    "pykt_toolkit_version": "0.0.38",
+    "adaptation": "AKTBundleAdapter over the installed implementation, with composite-KC projection, identity-bound temporal sidecar, per-block backward with gradient accumulation, recovery checkpoints with RNG-state serialization, and read-time history bounding",
+    "device": "cpu",
+    "cuda_available": false,
+    "torch": "2.13.0+cpu",
+    "python": "3.10.18",
+    "numpy": "2.2.6",
+    "logical_cpu_count": 16,
+    "resolved_akt_parameters": {"kq_same": 1, "final_fc_dim": 512, "l2": 1e-05, "separate_qa": false, "emb_type": "qid", "pretrain_dim": 768},
+    "resolved_akt_parameters_note": "The installed constructor defaults, resolved against the installed source. No hyperparameter search was run."
+  },
+  "train_valid_configuration": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "epochs": 5,
+    "dropout": 0.2,
+    "d_model": 64,
+    "n_blocks": 1,
+    "num_attn_heads": 4,
+    "d_ff": 128,
+    "context_window": 200,
+    "max_block_rows": 200,
+    "gradient_accumulation_blocks": 8,
+    "model_seed": 42,
+    "phase_policy_id": "replay_valid_before_test_v1",
+    "checkpoint_selection_rule": "minimum VALID NLL",
+    "checkpoint_tie_break": "earliest epoch",
+    "accuracy_threshold": 0.5,
+    "metrics": ["AUC", "Accuracy", "NLL", "Brier"],
+    "optimizer_updates_total": 2420
+  },
+  "results": {
+    "selected_checkpoint": {
+      "epoch": 2,
+      "sha256": "06193cd5b7efbf82b77c0dbd8e19801a8c219fcb30a31183ba1e9f9237ff6519",
+      "valid_nll": 0.4286361460359112,
+      "note": "Epoch 5 has a higher VALID AUC but a worse VALID NLL. Epoch 2 is selected because the criterion was declared in advance as minimum VALID NLL."
+    },
+    "implementation_fingerprint": "8b09af628d1c579c3b1c183c44f0afcc52b0de039bdfe52017abf7ed6d5c9109",
+    "train": {"rows": 576457, "learners": 574, "runtime_seconds": 2993.23, "peak_observed_rss_mb": 1566.7, "predictive_metrics": "not computed (not an evaluation target)"},
+    "valid": {"rows": 30568, "positive_rate": 0.7873266160690918, "auc": 0.8106549246681732, "accuracy": 0.8104880921224811, "nll": 0.4286361460359112, "brier": 0.1370545803958817, "reproduced_on_reload": true},
+    "test_eligible_known_item_subset": {"rows": 2413, "positive_rate": 0.7670949026108579, "auc": 0.7811849322574506, "accuracy": 0.789059262329051, "nll": 0.47148064596850936, "brier": 0.15206222623362317, "majority_class_accuracy_baseline": 0.7670949026108579, "runtime_seconds": 35.93, "peak_observed_rss_mb": 546.0, "parameter_update_during_test": false, "checkpoint_integrity_preserved": true},
+    "evaluation_protocol": {
+      "sequence": "TRAIN -> VALID replay (no parameter update) -> TEST replay (no parameter update)",
+      "predict_before_update": true,
+      "one_row_one_target": true,
+      "multi_kc_expansion": "none: one row is one target",
+      "tie_policy": "equal_step_time_within_learner_v1",
+      "missing_time_policy": "exclude_from_sequential_eligibility",
+      "composite_policy_id": "kclearner_composite_unordered_set_v1",
+      "vocabulary": "frozen, TRAIN-derived; never extended by a TEST observation",
+      "prediction_trace_published": false,
+      "privacy": "aggregate metrics only; row-level predictions and labels remain private"
+    }
+  },
+  "bindings": {
+    "evidence_level": "recorded_identity",
+    "p1_commitment_manifest_sha256": "ef0bece5e89e31f11bc1e47c514de5b9f616f110f297fce75cc6dafb8f3cfbfe",
+    "official_role_commitment": "aecce89fc818a10f92deced57b95b091aeed792641703167ca76b51b08dbd281",
+    "official_role_row_count": 2954,
+    "known_item_scored_role_commitment": "a89168343c6a7f1d3c92852c2e574bc289405b281171f2d3e2aa5259035062b1",
+    "known_item_scored_role_row_count": 2413,
+    "commitment_algorithm": "logical_split_hash over the ordered canonical TEST interaction records",
+    "commitment_form": "P11-D",
+    "selected_checkpoint_sha256": "06193cd5b7efbf82b77c0dbd8e19801a8c219fcb30a31183ba1e9f9237ff6519",
+    "implementation_fingerprint": "8b09af628d1c579c3b1c183c44f0afcc52b0de039bdfe52017abf7ed6d5c9109",
+    "frozen_evaluator_sha256": "46c54b06f1f0140d671c53f6e2ccddc40a033b010b5e12bf0e251df8e1780611",
+    "phase_policy_id": "replay_valid_before_test_v1",
+    "valid_prediction_trace_sha256": "737e75d119e30b7ac302a43ec09f08433e5dd57d056f248a9527d5595ce3dbb9"
+  },
+  "access_boundaries": {
+    "evidence_level": "measured",
+    "sealed_source_member_content_access": {"algebra_test_member": 2, "algebra_master_member": 2},
+    "p1_authorized_events": "one authorized open of each sealed member; the MASTER read acquired labels and timestamps for materialization only; no model scoring and no predictive evaluation from the source members",
+    "p2_pass": {"opened_a_source_member": false, "read": "the sealed private canonical staging only"},
+    "scientific_selection_binding": "The checkpoint was selected on VALID NLL before any TEST content access. No TEST content was used to select a checkpoint, hyperparameter, threshold or vocabulary."
+  },
+  "limitations": [
+    "NON_FORMAL: the framework-level formal identity is incomplete; the experiment, the checkpoint and commitment verification, and the formal identity are separate facts.",
+    "The reported TEST metrics are the eligible known-item subset (2413 rows, 60.83% of the released TEST population), not the full official TEST performance.",
+    "1554 of the 3967 official TEST rows are not scoreable under the frozen checkpoint (1013 missing-KC, 541 unseen-item).",
+    "Single model seed (42); between-seed variance is not estimated.",
+    "E-6, E-7 and E-8-prime are NOT_ESTABLISHED (discarded-tail count, official competition split identity, single-scale collapsed clock).",
+    "The P11-D commitment is a same-stage consistency check, not a prospective pre-registration.",
+    "The recorded TRAIN loss is a block-mean BCE sum, not a per-target BCE; it must not be compared with VALID NLL without the documented correction.",
+    "The max_block_rows bound is a disclosed semantic change (visible non-response context is reduced); the causal contract is unchanged.",
+    "No statistical superiority over any baseline is claimed."
+  ]
+}

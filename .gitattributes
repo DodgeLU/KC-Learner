@@ -1,0 +1,25 @@
+# Line-ending policy.
+#
+# Several public tests hash raw file BYTES: the packaged protocol drift test
+# (tests/test_packaging_resources.py), the regression-fixture manifest
+# (tests/test_public_regression_fixtures.py), and the implementation
+# fingerprint of the IRT demo adapter. The recorded digests are digests of
+# the LF blobs that live in the repository, so a checkout must not rewrite
+# them to CRLF. Without this file, a Windows checkout with
+# `core.autocrlf=true` produces different bytes and different digests.
+#
+# These rules cover source, protocol, configuration and text fixture files
+# only. Binary assets are not listed, so Git never treats them as text and
+# their bytes are preserved exactly.
+*.py     text eol=lf
+*.json   text eol=lf
+*.jsonl  text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.toml   text eol=lf
+*.cfg    text eol=lf
+*.in     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.tsv    text eol=lf
+*.csv    text eol=lf

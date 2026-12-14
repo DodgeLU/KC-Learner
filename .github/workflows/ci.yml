@@ -1,0 +1,474 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  core-compatibility:
+    name: Core compatibility (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install core package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Basic imports
+        run: |
+          python -c "import kclearner; print('source version', kclearner.__version__)"
+          python -c "import kclearner, importlib.metadata as m; print('metadata version', m.version('kclearner'))"
+          python -c "from kclearner.experiments.cli import matrix_ids; print(len(matrix_ids()), 'run ids')"
+
+      - name: Package resources load
+        run: |
+          python - <<'PY'
+          from kclearner.protocols import protocol_text
+          for dataset in ("ednet_kt1", "assistments2017"):
+              payload = protocol_text(dataset)
+              assert payload
+              print(dataset, len(payload), "bytes")
+          PY
+
+      - name: Synthetic IRT demo (core dependencies only)
+        # The synthetic demo uses only the standard library, so it must
+        # run in this CORE-only environment. This proves the demo does not
+        # silently depend on torch, pyKT or pyarrow.
+        #
+        # The check runs the demo from a directory that is not the source
+        # tree, in both the default mode (the synthetic TEST split is NOT
+        # executed) and the explicitly authorized mode (the TEST split IS
+        # executed). It then checks that the summary agrees with the
+        # underlying formal artifacts and that the TRAIN-only checkpoint
+        # is byte-identical across the two runs.
+        run: |
+          python tools/check_synthetic_demo.py --json-out synthetic_demo_check.json
+
+      - name: Upload synthetic demo check
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-demo-check-py${{ matrix.python-version }}
+          path: synthetic_demo_check.json
+
+      - name: Core tests
+        # This job installs the CORE layer only (numpy). The neural and
+        # Parquet tests are expected to SKIP here, because torch, pyKT
+        # and pyarrow are deliberately not installed. Those dependencies
+        # are exercised for real by the `full-public-tests` job, which
+        # asserts that they import before running the suite.
+        #
+        # The guard below therefore fails the job only if a skip reason
+        # indicates a MISSING CORE dependency, which would be a real
+        # defect, not an optional-extra skip.
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | tee core_tests.log
+          python - <<'PY'
+          import re, sys
+          text = open("core_tests.log", encoding="utf-8", errors="replace").read()
+          match = re.search(r"^Ran (\d+) tests", text, re.M)
+          if not match:
+              print("could not parse the unittest summary")
+              sys.exit(1)
+          total = int(match.group(1))
+          failed = len(re.findall(r"^(FAIL|ERROR):", text, re.M))
+          print(f"discovered={total} failed_or_error={failed}")
+          if failed:
+              print("test failures detected")
+              sys.exit(1)
+          if total < 200:
+              print(f"expected at least the 200 baseline tests, found {total}")
+              sys.exit(1)
+          skip_reasons = re.findall(r"skipped '([^']*)'", text)
+          for reason in skip_reasons:
+              print("skip reason:", reason)
+          # A core install must never lose numpy.
+          for reason in skip_reasons:
+              if "numpy" in reason.lower():
+                  print(f"unexpected skip caused by a missing core dependency: {reason}")
+                  sys.exit(1)
+          print(f"skip_count={len(skip_reasons)}")
+          PY
+
+      - name: Upload core test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-tests-log-py${{ matrix.python-version }}
+          path: core_tests.log
+
+  # ---------------------------------------------------------------------
+  # Full public CPU test suite.
+  #
+  # WP0 baseline: 200 discovered, 199 passed, 1 expected skip, 0 failed.
+  # WP2.6C2 baseline: 494 discovered, 493 passed, 1 expected skip,
+  # 0 failed. The WP2 synthetic IRT demo test modules are discovered by
+  # the normal `unittest discover` run; they need no separate CI job.
+  # The one expected skip needs a locally prepared `generated/` dataset
+  # that a public environment does not have.
+  #
+  # The acceptance condition is ZERO failures. Skips are legitimate and
+  # are reported explicitly rather than being counted as passes.
+  # ---------------------------------------------------------------------
+  full-public-tests:
+    name: Full public CPU tests (py3.10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install CPU torch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.13.0
+
+      - name: Install package with all extras
+        run: |
+          python -m pip install ".[parquet,neural]"
+
+      - name: Assert the required optional dependencies are importable
+        # The neural and Parquet dependencies are INSTALLED by this job.
+        # If any of them fails to import, the neural and Parquet tests
+        # would silently SKIP and the run would still look green. This
+        # step turns that silent coverage loss into a hard failure.
+        run: |
+          python - <<'PY'
+          import importlib
+          import importlib.metadata as m
+
+          required = {
+              "numpy": "numpy",
+              "pyarrow": "pyarrow",
+              "torch": "torch",
+              "pykt.models.dkt": "pykt-toolkit",
+              "pykt.models.dkvmn": "pykt-toolkit",
+          }
+          for module, distribution in required.items():
+              importlib.import_module(module)
+              print(module, "OK", m.version(distribution))
+          print("REQUIRED_DEPENDENCIES_IMPORTABLE: PASS")
+          PY
+
+      - name: Report dependency versions
+        run: |
+          python - <<'PY'
+          import importlib.metadata as m
+          for name in ("numpy", "pandas", "pyarrow", "torch", "pykt-toolkit"):
+              try:
+                  print(name, m.version(name))
+              except m.PackageNotFoundError:
+                  print(name, "NOT_INSTALLED")
+          PY
+
+      - name: Run public test suite
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | tee public_tests.log
+          python - <<'PY'
+          import re, sys
+          text = open("public_tests.log", encoding="utf-8", errors="replace").read()
+          match = re.search(r"^Ran (\d+) tests", text, re.M)
+          if not match:
+              print("could not parse the unittest summary")
+              sys.exit(1)
+          total = int(match.group(1))
+          failed = len(re.findall(r"^(FAIL|ERROR):", text, re.M))
+          print(f"discovered={total} failed_or_error={failed}")
+          if failed:
+              print("test failures detected")
+              sys.exit(1)
+          if total < 200:
+              print(f"expected at least the 200 baseline tests, found {total}")
+              sys.exit(1)
+          # Skip accounting.
+          #
+          # Only one public-core skip is expected: the prepared-dataset
+          # identity regression test, which needs a locally prepared
+          # `generated/` directory. A skip caused by a MISSING optional
+          # dependency would mean silent coverage loss, so any skip whose
+          # reason mentions a missing dependency is a hard failure. The
+          # dependency import assertion above already guards that case;
+          # this check makes the failure visible in the log as well.
+          skip_reasons = re.findall(r"skipped '([^']*)'", text)
+          for reason in skip_reasons:
+              print("skip reason:", reason)
+          forbidden = ("not installed", "cannot import", "No module named", "torch", "pykt", "pyarrow")
+          for reason in skip_reasons:
+              lowered = reason.lower()
+              if any(token.lower() in lowered for token in forbidden):
+                  print(f"unexpected skip caused by a missing dependency: {reason}")
+                  sys.exit(1)
+          print(f"skip_count={len(skip_reasons)} (expected 1: prepared dataset absent)")
+          PY
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-tests-log
+          path: public_tests.log
+
+  # ---------------------------------------------------------------------
+  # Public integration discovery.
+  #
+  # The historical integration suite needs private historical assets
+  # (raw KT1, questions.csv, the legacy split parquets, historical
+  # checkpoints). In a public environment those tests must SKIP, not FAIL.
+  #
+  # WP0 baseline: 14 discovered, 2 passed, 12 expected private-asset
+  # skips, 0 failed.
+  #
+  # The acceptance condition is deliberately "zero failures", NOT "at
+  # least 12 skips". A later work package is expected to REDUCE the skip
+  # count by adding independent public validation, and that must not
+  # break CI.
+  # ---------------------------------------------------------------------
+  public-integration-discovery:
+    name: Public integration discovery (py3.10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install package with parquet extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[parquet]"
+
+      - name: Run integration discovery
+        run: |
+          python -m unittest discover -s integration -v 2>&1 | tee integration_tests.log
+          python - <<'PY'
+          import re, sys
+          text = open("integration_tests.log", encoding="utf-8", errors="replace").read()
+          match = re.search(r"^Ran (\d+) tests", text, re.M)
+          if not match:
+              print("could not parse the unittest summary")
+              sys.exit(1)
+          total = int(match.group(1))
+          failed = len(re.findall(r"^(FAIL|ERROR):", text, re.M))
+          print(f"discovered={total} failed_or_error={failed}")
+          if failed:
+              print("integration failures detected")
+              sys.exit(1)
+          if total < 14:
+              print(f"expected at least the 14 baseline integration tests, found {total}")
+              sys.exit(1)
+          PY
+
+      - name: Upload integration log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-tests-log
+          path: integration_tests.log
+
+  # ---------------------------------------------------------------------
+  # Build and install.
+  #
+  # Builds the wheel and the sdist, verifies the archive contents, builds
+  # a wheel from the sdist, installs the wheel into a clean environment,
+  # and runs the installed-package smoke test from an empty working
+  # directory.
+  # ---------------------------------------------------------------------
+  build-and-install:
+    name: Build and install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build wheel setuptools twine
+
+      - name: Build wheel and sdist
+        run: |
+          python -m build --wheel --sdist --outdir dist .
+
+      - name: Check distribution metadata
+        run: |
+          python -m twine check dist/*
+
+      - name: Validate archive contents
+        run: |
+          python tools/validate_archives.py \
+            --wheel dist/*.whl \
+            --sdist dist/*.tar.gz \
+            --json-out archive_validation.json
+
+      - name: Build a wheel from the sdist
+        run: |
+          mkdir -p sdist_build
+          tar -xzf dist/*.tar.gz -C sdist_build
+          cd sdist_build/kclearner-*/
+          python -m build --wheel --outdir ../out .
+          cd ../..
+          ls -l sdist_build/out
+
+      - name: Validate the sdist-built wheel
+        run: |
+          python tools/validate_archives.py \
+            --wheel dist/*.whl \
+            --sdist dist/*.tar.gz \
+            --sdist-wheel sdist_build/out/*.whl \
+            --json-out archive_validation_full.json
+
+      - name: Validate the WP2 synthetic demo distribution content
+        # The WP2 validator adds the checks that matter for the synthetic
+        # IRT demo: the three example modules must be present in the wheel,
+        # in the sdist and in the sdist-built wheel; their bytes must match
+        # the working tree source exactly; the protocol resources must
+        # match the authoritative configs/ protocols; and no run artifact,
+        # checkpoint or demo output may be present.
+        run: |
+          python tools/validate_wp2_archives.py \
+            --wheel dist/*.whl \
+            --sdist dist/*.tar.gz \
+            --sdist-wheel sdist_build/out/*.whl \
+            --source-tree . \
+            --json-out wp2_archive_validation.json
+
+      - name: Install the wheel into a clean environment
+        run: |
+          python -m venv /tmp/kclearner-venv
+          /tmp/kclearner-venv/bin/python -m pip install --upgrade pip
+          /tmp/kclearner-venv/bin/python -m pip install dist/*.whl
+
+      - name: Installed-package smoke test
+        run: |
+          mkdir -p /tmp/empty-cwd
+          cd /tmp/empty-cwd
+          /tmp/kclearner-venv/bin/python "$GITHUB_WORKSPACE/tools/installed_package_smoke.py"
+
+      - name: Installed-package synthetic end-to-end check
+        # Complements the smoke test: proves that the applicable path
+        # SUCCEEDS on a synthetic prepared dataset, not only that the
+        # error paths report correctly.
+        run: |
+          mkdir -p /tmp/empty-cwd
+          cd /tmp/empty-cwd
+          /tmp/kclearner-venv/bin/python "$GITHUB_WORKSPACE/tools/synthetic_e2e_check.py"
+
+      - name: Installed-package synthetic IRT demo
+        # The WP2 synthetic IRT demo, run from the INSTALLED wheel in a
+        # working directory that is not the source tree. This is the
+        # installed-state check: the demo must work from the packaged
+        # distribution, not only from a source checkout.
+        #
+        # The check covers the default path (the synthetic TEST split is
+        # NOT executed) and the explicitly authorized path (the TEST split
+        # IS executed), and verifies that the summary agrees with the
+        # underlying formal artifacts and that the TRAIN-only checkpoint
+        # is byte-identical across the two runs.
+        run: |
+          mkdir -p /tmp/empty-cwd
+          cd /tmp/empty-cwd
+          /tmp/kclearner-venv/bin/python "$GITHUB_WORKSPACE/tools/check_synthetic_demo.py" \
+            --json-out "$GITHUB_WORKSPACE/synthetic_demo_installed_check.json"
+
+      - name: Upload archive validation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-validation
+          path: |
+            archive_validation.json
+            archive_validation_full.json
+            wp2_archive_validation.json
+            synthetic_demo_installed_check.json
+
+  # ---------------------------------------------------------------------
+  # Reproducibility environment.
+  #
+  # Verifies that the pinned environment can be installed from the public
+  # package sources and that the pinned versions import.
+  # ---------------------------------------------------------------------
+  reproducibility-environment:
+    name: Reproducibility environment (py3.10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install the pinned environment
+        run: |
+          python -m venv /tmp/kclearner-repro
+          /tmp/kclearner-repro/bin/python -m pip install --upgrade pip
+          /tmp/kclearner-repro/bin/python -m pip install \
+            --index-url https://download.pytorch.org/whl/cpu \
+            torch==2.13.0
+          /tmp/kclearner-repro/bin/python -m pip install \
+            -r requirements/reproducibility-cpu.txt \
+            -c requirements/constraints-cpu.txt
+
+      - name: Verify the pinned versions import
+        run: |
+          /tmp/kclearner-repro/bin/python - <<'PY'
+          import importlib.metadata as m
+          import numpy
+          import pyarrow
+          import pandas
+          import torch
+          import pykt.models.dkt as dkt
+
+          expected = {
+              "numpy": "2.2.6",
+              "pyarrow": "25.0.1",
+              "torch": "2.13.0",
+              "pykt-toolkit": "0.0.38",
+              "pandas": "2.3.3",
+          }
+          for name, want in expected.items():
+              got = m.version(name)
+              print(name, got)
+              assert got == want, f"{name} {got} != {want}"
+          print("torch cuda available:", torch.cuda.is_available())
+          print("pykt DKT importable:", dkt.DKT.__name__)
+          print("REPRODUCIBILITY_ENVIRONMENT: PASS")
+          PY
+
+      - name: Run the public tests in the pinned environment
+        run: |
+          /tmp/kclearner-repro/bin/python -m pip install ".[parquet]"
+          /tmp/kclearner-repro/bin/python -m unittest discover -s tests 2>&1 | tail -5

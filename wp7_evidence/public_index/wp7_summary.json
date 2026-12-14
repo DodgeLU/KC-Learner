@@ -1,0 +1,75 @@
+{
+  "summary_id": "kclearner_public_evidence_wp7_v1",
+  "manuscript": "SOFTX-D-26-01417",
+  "sanitized": true,
+  "source_evidence": [
+    "wp7_evidence/wp7_r25_final_closeout.md",
+    "wp7_evidence/r25_sdist_install_final_20261211_115321/logs/",
+    "wp7_evidence/r25_packaging_20261211_1025/dist/"
+  ],
+  "package_qualification": {
+    "evidence_level": "measured",
+    "package": "kclearner",
+    "version": "0.2.0",
+    "candidates": {
+      "wheel": {"file": "kclearner-0.2.0-py3-none-any.whl", "size_bytes": 268525, "sha256": "959d084c3288a4aa7f7374eb42e9b8a35b53448d2146d36567519623e6c8ec7c"},
+      "sdist": {"file": "kclearner-0.2.0.tar.gz", "sha256": "158435d4b2e33d0c901d5da6ba09d8f6f4bfe56436b3c8244f230d36756452c1"}
+    },
+    "install_source": "sdist installed into a disposable clean venv from a local wheelhouse (offline, --no-index --find-links)",
+    "native_exit_codes": {
+      "create-venv": 0,
+      "ensure-pip": 0,
+      "install-sdist": 0,
+      "pip-check": 0,
+      "check-version": 0,
+      "synthetic-demo": 0
+    },
+    "installed_versions": {"metadata": "0.2.0", "module": "0.2.0", "numpy": "2.2.6"},
+    "module_origin": "the disposable venv site-packages, not the source tree",
+    "pip_check": "No broken requirements found.",
+    "environment": {"python": "3.10", "platform": "Windows"}
+  },
+  "synthetic_end_to_end_demo": {
+    "evidence_level": "synthetic",
+    "dataset": "synthetic_demo_v1",
+    "rows": {"total": 132, "train": 54, "valid": 42, "test": 36},
+    "metric_eligible_rows": {"train": 48, "valid": 36, "test": 30},
+    "formal_train_valid": "PASS",
+    "external_freeze": "PASS",
+    "authorized_test_execution": "executed",
+    "test_metrics": {"n": 30, "auc": 0.40909, "nll": 0.69928, "brier": 0.25306},
+    "checkpoint_sha256": "ecebe0e81c7a13b716d0da089a36658abf1076c21c852d2ce6c8757653bd5081",
+    "checkpoint_bytes_unchanged_after_test": true,
+    "external_freeze_id": "5c3ae9ae061ee19c681a2d512ccdf361a504916e5caa254f1c4ba3636da34954",
+    "config_hash": "866e5b779966aad8177af5029b5e40911867ed89de60e9836f5b1d948188d74f",
+    "implementation_hash": "0ba723b4eb2ff7897f8399ae16377c29a7a27b3ce5a1148b8b871b2cd36086b3",
+    "dataset_logical_hash": "223294b5bafd94be8180e999a8ae254f9a4640763e5d6fd62137acd1060502ce",
+    "note": "Software-workflow evidence only. These metrics are not model-performance results and were not used for tuning."
+  },
+  "failure_history": {
+    "classification": "environment and script, not package defects",
+    "entries": [
+      {"failure": "PyPI NumPy download timeout", "class": "network"},
+      {"failure": "PowerShell 5.1 quoting of -c arguments to a native process", "class": "script execution"}
+    ]
+  },
+  "acceptance": {
+    "ci_workflow_configuration": "CLOSED",
+    "remote_ci_execution": "NOT RUN",
+    "pinned_cpu_environment": "CLOSED (constraints and reproducibility files)",
+    "synthetic_one_command_example": "CLOSED",
+    "api_reference": "CLOSED",
+    "sdist_installs_into_clean_venv": "CLOSED",
+    "installed_version_0_2_0": "CLOSED",
+    "no_broken_dependencies": "CLOSED",
+    "test_requires_explicit_authorization": "CLOSED",
+    "pypi_publication": "NOT DONE (intentional)",
+    "gpu_memory_g3": "DEFERRED"
+  },
+  "limitations": [
+    "The clean-venv qualification covers the core sdist installation and the synthetic demo; the complete pinned CPU environment is qualified separately after cloning.",
+    "Remote CI was configured but not executed.",
+    "The package was not published to PyPI.",
+    "GPU memory and runtime profiling are deferred."
+  ]
+}

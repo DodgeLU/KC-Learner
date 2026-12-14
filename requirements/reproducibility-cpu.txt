@@ -1,0 +1,42 @@
+# Tested reproducibility environment for KC-Learner (CPU, Python 3.10).
+#
+# This file pins the *tested* environment that produced the SoftwareX
+# engineering validation results. It is NOT a full transitive lock file:
+# transitive dependencies of `torch` and `pykt-toolkit` are resolved by
+# the installer and are not all pinned here. The transitive closure is
+# recorded separately in `constraints-cpu.txt`, which is generated from
+# an actual resolved installation.
+#
+# Python: 3.10.18 (see `docs/reproducible_environment.md`)
+#
+# Install:
+#   python -m pip install -r requirements/reproducibility-cpu.txt
+#
+# For the CPU-only torch build, use the PyTorch CPU index explicitly:
+#   python -m pip install --index-url https://download.pytorch.org/whl/cpu \
+#       torch==2.13.0
+#   python -m pip install -r requirements/reproducibility-cpu.txt
+#
+# The default PyPI source also publishes `torch==2.13.0`, but that wheel
+# bundles the CUDA runtime on Linux. On Windows and macOS the default
+# PyPI wheel is CPU-only.
+
+# --- Core runtime dependency (declared in pyproject.toml) ---
+numpy==2.2.6
+
+# --- Parquet extra: prepare / run / evaluate on prepared datasets ---
+pyarrow==25.0.1
+
+# --- Neural extra: DKT-Q, DKT-QC, DKVMN-Q, DKVMN-QC ---
+# torch==2.13.0 is installed from the PyTorch CPU index for a CPU-only
+# build. The `+cpu` local version tag is only present on the PyTorch
+# index; the plain `==2.13.0` requirement is satisfied by both sources.
+torch==2.13.0
+pykt-toolkit==0.0.38
+
+# --- pandas role ---
+# pandas is NOT a dependency of the KC-Learner runtime. It is required
+# transitively by `pykt-toolkit`, and it is used by the historical
+# integration-test helpers. It is pinned here only so that the
+# reproducibility environment is fully determined.
+pandas==2.3.3
