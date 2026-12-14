@@ -20,9 +20,14 @@ historical artifact, and no real experiment is read.
 from __future__ import annotations
 
 import json
+import platform
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from synthetic_irt_reference import compare_metrics, load_reference
 
 from kclearner.examples.irt_streaming_adapter import IRTStreamingAdapter
 from kclearner.examples.synthetic_irt_workflow import (
@@ -398,15 +403,32 @@ class RealIrtIntegrationTests(unittest.TestCase):
             _recomputed_freeze_id(manifest), manifest["external_freeze_id"]
         )
 
-        # The scientific outputs match the recorded reference.
-        self.assertAlmostEqual(result.valid_metrics["auc"], 0.5401234567901234)
-        self.assertAlmostEqual(result.valid_metrics["nll"], 0.6908417437684878)
-        self.assertAlmostEqual(result.valid_metrics["brier"], 0.2488500313397218)
-        self.assertEqual(result.valid_metrics["n"], 36)
-        self.assertEqual(
-            result.valid_trace_hash,
-            "2e765d665620bdc76bd5a71750097cf997b95ed2a6de31c69a1e97c08a99137e",
+        # Exact runtime trace integrity: the trace evidence agrees with the
+        # identity the run recorded for it, in any environment.
+        manifest_path = result.run_dir / "external_freeze_manifest.json"
+        recorded_trace_hash = json.loads(
+            manifest_path.read_text(encoding="utf-8")
+        )["valid_prediction_trace_hash"]
+        self.assertEqual(recorded_trace_hash, result.valid_trace_hash)
+
+        # Cross-platform numerical reproducibility: the metrics agree with
+        # the accepted reference within atol=1e-12, rtol=1e-12.
+        reference = load_reference()
+        compare_metrics(
+            reference["valid"]["metrics"], result.valid_metrics, where="valid.metrics"
         )
+
+        # Historical binary hashes are platform-specific observations. They
+        # are reproduced only in the environment that recorded them.
+        provenance = reference["provenance"]
+        if (
+            platform.system() == "Windows"
+            and platform.machine() == "AMD64"
+            and np.__version__ == provenance["numpy"]
+        ):
+            self.assertEqual(
+                result.valid_trace_hash, provenance["historical_valid_trace_hash"]
+            )
 
         before = result.checkpoint_path.read_bytes()
         access = _RecordingRead()

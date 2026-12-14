@@ -267,7 +267,16 @@ jobs:
           python -m pip install ".[parquet]"
 
       - name: Run integration discovery
+        # The historical integration suite is private and is not part of the
+        # public repository. When ``integration/`` is absent there is nothing
+        # optional to run, and that is reported explicitly. When it is
+        # present, discovery keeps its native failure handling.
         run: |
+          if [ ! -d integration ]; then
+            echo "No optional public integration tests are present: integration/ is not in this tree."
+            echo "The historical integration suite is private and is not copied here."
+            exit 0
+          fi
           python -m unittest discover -s integration -v 2>&1 | tee integration_tests.log
           python - <<'PY'
           import re, sys
@@ -443,6 +452,11 @@ jobs:
             -c requirements/constraints-cpu.txt
 
       - name: Verify the pinned versions import
+        # The public pin of torch is 2.13.0. The CPU wheel index publishes
+        # the same release with the local version tag ``+cpu``, so the
+        # comparison is PEP 440 based: the public version must equal the
+        # pin, and the build must be the qualified CPU build. A CUDA build
+        # is not accepted, even though its public version is also 2.13.0.
         run: |
           /tmp/kclearner-repro/bin/python - <<'PY'
           import importlib.metadata as m
@@ -462,7 +476,19 @@ jobs:
           for name, want in expected.items():
               got = m.version(name)
               print(name, got)
-              assert got == want, f"{name} {got} != {want}"
+              if name != "torch":
+                  assert got == want, f"{name} {got} != {want}"
+                  continue
+              # PEP 440: the public version is the part before the local
+              # version label. ``2.13.0+cpu`` has public version ``2.13.0``.
+              public, _, local = got.partition("+")
+              assert public == want, f"torch public version {public} != {want}"
+              assert torch.version.cuda is None, (
+                  f"torch is a CUDA build (torch.version.cuda={torch.version.cuda!r}); "
+                  "the qualified environment is CPU-only"
+              )
+              print("torch CPU contract: public", public, "local", local or None)
+          assert not torch.cuda.is_available(), "CUDA is available in a CPU-only environment"
           print("torch cuda available:", torch.cuda.is_available())
           print("pykt DKT importable:", dkt.DKT.__name__)
           print("REPRODUCIBILITY_ENVIRONMENT: PASS")

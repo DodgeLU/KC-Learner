@@ -1,0 +1,387 @@
+{
+  "reference": {
+    "name": "synthetic_irt_numerical_reference_v0_3_0",
+    "note": "Numerical reference of the synthetic IRT demonstration. It is compared with atol=1e-12 and rtol=1e-12 on any platform. The historical hashes are platform-specific observations of the reference generation environment and are not universal.",
+    "tolerance": {
+      "atol": 1e-12,
+      "rtol": 1e-12
+    }
+  },
+  "provenance": {
+    "generated_from": "accepted Windows reference run of the unchanged baseline scientific implementation (KC-Learner v0.3.0)",
+    "generator": "run_synthetic_irt_formal + bundled IRT adapter",
+    "python": "3.10.18",
+    "numpy": "2.2.6",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "historical_checkpoint_sha256": "ecebe0e81c7a13b716d0da089a36658abf1076c21c852d2ce6c8757653bd5081",
+    "historical_valid_trace_hash": "2e765d665620bdc76bd5a71750097cf997b95ed2a6de31c69a1e97c08a99137e",
+    "historical_config_hash": "866e5b779966aad8177af5029b5e40911867ed89de60e9836f5b1d948188d74f"
+  },
+  "checkpoint": {
+    "format_id": "kclearner_ednet_streaming_state_v1",
+    "model_kind": "irt",
+    "theta": [
+      -0.032573227060092955,
+      -0.03317763025711246,
+      -0.017001063810514756,
+      0.08222925381511782,
+      0.016810479438144656,
+      0.06570720905202122
+    ],
+    "b": [
+      0.009874119320085287,
+      -0.029222060678610474,
+      -0.03949634435234945,
+      -0.009955671958866867,
+      -0.00023907592957296726,
+      -0.010020370053873373,
+      0.02917447561277136,
+      -0.030215461382839717
+    ],
+    "n_students": 6,
+    "n_problems": 8,
+    "n_skills": 4,
+    "eta_r": 0.0,
+    "theta_lr": 0.05,
+    "b_lr": 0.02,
+    "theta_l2": 0.0001,
+    "b_l2": 0.0001,
+    "use_residual": false,
+    "learn_b": true,
+    "freeze_global_in_eval": true,
+    "residual_update": "ednet_token"
+  },
+  "valid": {
+    "predictions": [
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:0:0",
+        "probability": 0.4943458522560349
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:0:1",
+        "probability": 0.4845679772609722
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:0:2",
+        "probability": 0.49916220918868387
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:1:0",
+        "probability": 0.5015852771572937
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:1:1",
+        "probability": 0.49409146115834585
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:1:2",
+        "probability": 0.5015852771572937
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_valid_v1:2:0",
+        "probability": 0.49766695825557816
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:0:0",
+        "probability": 0.49176610585048436
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:0:1",
+        "probability": 0.4892387246809873
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:0:2",
+        "probability": 0.501579673267957
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:1:0",
+        "probability": 0.49700041629737385
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:1:1",
+        "probability": 0.4897560677910972
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:1:2",
+        "probability": 0.4897560677910972
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_valid_v1:2:0",
+        "probability": 0.49853170324516893
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:0:0",
+        "probability": 0.4884581658440586
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:0:1",
+        "probability": 0.498254833647676
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:0:2",
+        "probability": 0.4884581658440586
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:1:0",
+        "probability": 0.5052418652247593
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:1:1",
+        "probability": 0.5004254599968317
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:1:2",
+        "probability": 0.500441634508421
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_valid_v1:2:0",
+        "probability": 0.511464603797525
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:0:0",
+        "probability": 0.5280815968255419
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:0:1",
+        "probability": 0.5132605841949817
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:0:2",
+        "probability": 0.5132605841949817
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:1:0",
+        "probability": 0.5199339312598619
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:1:1",
+        "probability": 0.5224576811894075
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:1:2",
+        "probability": 0.5296836007836482
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_valid_v1:2:0",
+        "probability": 0.5258709525863827
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:0:0",
+        "probability": 0.5140729879921571
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:0:1",
+        "probability": 0.5067073099982095
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:0:2",
+        "probability": 0.5067073099982095
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:1:0",
+        "probability": 0.49953620411615063
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:1:1",
+        "probability": 0.5093091731063688
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:1:2",
+        "probability": 0.5095574348773454
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_valid_v1:2:0",
+        "probability": 0.5055519033038526
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:0:0",
+        "probability": 0.5237145113659701
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:0:1",
+        "probability": 0.5189228526203312
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:0:2",
+        "probability": 0.5237145113659701
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:1:0",
+        "probability": 0.5165659475620025
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:1:1",
+        "probability": 0.5165659475620025
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:1:2",
+        "probability": 0.5115963109373419
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_valid_v1:2:0",
+        "probability": 0.5003368638343393
+      }
+    ],
+    "metrics": {
+      "nll": 0.6908417437684878,
+      "brier": 0.2488500313397218,
+      "auc": 0.5401234567901234,
+      "n": 36
+    }
+  },
+  "test": {
+    "predictions": [
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:0:0",
+        "probability": 0.4888794286721292
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:0:1",
+        "probability": 0.47430112614217745
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:0:2",
+        "probability": 0.48408255231364977
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:1:0",
+        "probability": 0.48726519526433165
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:1:1",
+        "probability": 0.4797793785344522
+      },
+      {
+        "interaction_id": "synthetic_learner_00:synthetic_test_v1:2:0",
+        "probability": 0.49371884381395675
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:0:0",
+        "probability": 0.4825246565185893
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:0:1",
+        "probability": 0.49736504426905254
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:0:2",
+        "probability": 0.49968524065996817
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:1:0",
+        "probability": 0.48052920875339716
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:1:1",
+        "probability": 0.49030311054300046
+      },
+      {
+        "interaction_id": "synthetic_learner_01:synthetic_test_v1:2:0",
+        "probability": 0.5017991930714482
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:0:0",
+        "probability": 0.5050731111489467
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:0:1",
+        "probability": 0.5002566880424214
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:0:2",
+        "probability": 0.5002566880424214
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:1:0",
+        "probability": 0.49572104432041464
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:1:1",
+        "probability": 0.5032149919099248
+      },
+      {
+        "interaction_id": "synthetic_learner_02:synthetic_test_v1:2:0",
+        "probability": 0.49462443056710015
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:0:0",
+        "probability": 0.5342949140870472
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:0:1",
+        "probability": 0.5440486747547504
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:0:2",
+        "probability": 0.5342949140870472
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:1:0",
+        "probability": 0.5433476843872322
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:1:1",
+        "probability": 0.5433476843872322
+      },
+      {
+        "interaction_id": "synthetic_learner_03:synthetic_test_v1:2:0",
+        "probability": 0.536599175815084
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:0:0",
+        "probability": 0.5117306013172879
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:0:1",
+        "probability": 0.49939013869662136
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:0:2",
+        "probability": 0.5094114218464
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:1:0",
+        "probability": 0.5039161304917837
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:1:1",
+        "probability": 0.5063450189521822
+      },
+      {
+        "interaction_id": "synthetic_learner_04:synthetic_test_v1:2:0",
+        "probability": 0.5101006847553137
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:0:0",
+        "probability": 0.5065822346545308
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:0:1",
+        "probability": 0.5065822346545308
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:0:2",
+        "probability": 0.5139323952196864
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:1:0",
+        "probability": 0.5043861961000209
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:1:1",
+        "probability": 0.5043861961000209
+      },
+      {
+        "interaction_id": "synthetic_learner_05:synthetic_test_v1:2:0",
+        "probability": 0.5129260262499179
+      }
+    ],
+    "metrics": {
+      "nll": 0.6992838023790033,
+      "brier": 0.25306005277802646,
+      "auc": 0.4090909090909091,
+      "n": 30
+    }
+  }
+}

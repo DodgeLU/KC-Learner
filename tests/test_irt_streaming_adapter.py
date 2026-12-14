@@ -32,9 +32,12 @@ from kclearner.experiments.adapter_contract import (
     FINGERPRINT_KIND_DISTRIBUTION,
     FINGERPRINT_KIND_SUPPLIED,
     FINGERPRINT_SCOPE_COMPLETE,
+    FINGERPRINT_SCOPE_DISTRIBUTION,
     PSYCHOMETRIC_STREAMING_CONTRACT,
     AdapterContractError,
+    _accepted_fingerprint,
     adapter_provenance,
+    freeze_eligible,
     load_adapter,
     require_psychometric_streaming_adapter,
 )
@@ -42,6 +45,12 @@ from kclearner.models.irt import IRTModel
 from kclearner.models.streaming import StreamingRow
 
 ADAPTER_SPEC = "kclearner.examples.irt_streaming_adapter:IRTStreamingAdapter"
+
+
+class _NoFingerprintAdapter:
+    """An adapter without fingerprint coverage, for the fallback path."""
+
+    fingerprint_coverage = None
 
 
 def _row(
@@ -622,29 +631,66 @@ class FingerprintTests(unittest.TestCase):
     """The fingerprint covers the whole implementation."""
 
     def test_the_provenance_uses_the_supplied_complete_fingerprint(self) -> None:
+        """A complete supplied fingerprint wins in every source mode.
+
+        ``_accepted_fingerprint`` documents and implements this precedence:
+        when the adapter declares ``complete_implementation`` coverage and
+        supplies a value, that content fingerprint describes the
+        implementation, and the version-only triple is only the fallback.
+        This holds for a non-editable installed distribution too.
+        """
+
         config = _config()
         adapter = load_adapter(ADAPTER_SPEC, config)
         provenance = adapter_provenance(adapter, config)
-        if provenance.source_mode == "versioned_non_editable":
-            # A non-editable installed distribution is identified by its
-            # version. The supplied fingerprint is not consulted.
-            self.assertEqual(
-                provenance.identity["implementation_fingerprint_kind"],
-                FINGERPRINT_KIND_DISTRIBUTION,
+        self.assertIn(
+            provenance.source_mode,
+            {"editable", "local", "unversioned", "versioned_non_editable"},
+        )
+        self.assertEqual(
+            provenance.identity["implementation_fingerprint_kind"],
+            FINGERPRINT_KIND_SUPPLIED,
+        )
+        self.assertEqual(
+            provenance.identity["implementation_fingerprint_scope"],
+            FINGERPRINT_SCOPE_COMPLETE,
+        )
+        self.assertEqual(
+            provenance.identity["implementation_fingerprint_value"],
+            adapter.implementation_fingerprint(),
+        )
+        self.assertTrue(provenance.formal_freeze_eligible)
+
+    def test_the_version_triple_is_the_fallback_without_a_supplied_fingerprint(
+        self,
+    ) -> None:
+        """The installed-distribution fallback stays covered separately.
+
+        The precedence rules themselves are exercised deterministically
+        against a simulated installed distribution in
+        ``test_implementation_identity``. Here the production function is
+        called directly: an adapter without complete coverage, in a
+        non-editable installed source, falls back to the version triple.
+        """
+
+        kind, scope, value = _accepted_fingerprint(
+            _NoFingerprintAdapter(),
+            source_mode="versioned_non_editable",
+            distribution_version="0.3.0",
+            observed_module_sha256=None,
+        )
+        self.assertEqual(kind, FINGERPRINT_KIND_DISTRIBUTION)
+        self.assertEqual(scope, FINGERPRINT_SCOPE_DISTRIBUTION)
+        self.assertIsNone(value)
+        self.assertFalse(
+            freeze_eligible(
+                source_mode="versioned_non_editable",
+                distribution_version="0.3.0",
+                fingerprint_kind=kind,
+                fingerprint_scope=scope,
+                fingerprint_value=value,
             )
-        else:
-            self.assertEqual(
-                provenance.identity["implementation_fingerprint_kind"],
-                FINGERPRINT_KIND_SUPPLIED,
-            )
-            self.assertEqual(
-                provenance.identity["implementation_fingerprint_scope"],
-                FINGERPRINT_SCOPE_COMPLETE,
-            )
-            self.assertEqual(
-                provenance.identity["implementation_fingerprint_value"],
-                adapter.implementation_fingerprint(),
-            )
+        )
 
     def test_the_adapter_declares_complete_fingerprint_coverage(self) -> None:
         adapter = IRTStreamingAdapter(_config())

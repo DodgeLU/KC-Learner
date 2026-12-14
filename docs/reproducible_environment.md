@@ -145,7 +145,46 @@ The `pyproject.toml` neural extra keeps the wide range `torch>=2.0`. That
 is deliberate: the software does not require one torch build, and pinning
 one there would exclude CUDA users who install torch themselves.
 
-## 6. NumPy / pyarrow ABI compatibility
+## 6. Reproducibility: three different questions
+
+"Reproducible" covers three distinct claims, and KC-Learner checks each
+one with the right tool. They are not interchangeable.
+
+| Claim | How it is established | Scope |
+| --- | --- | --- |
+| **Exact artifact integrity** | SHA-256 of the artifact bytes equals the hash recorded in the summary and in the formal evidence; the checkpoint is unchanged by TEST | Any environment, any platform |
+| **Same-environment repeatability** | Two runs in one environment produce identical checkpoint bytes and an identical VALID trace hash | One environment |
+| **Cross-platform numerical reproducibility** | The decoded scientific state, the prediction probabilities in execution order, and the metrics agree with the numerical reference within a tolerance | Any platform |
+
+A binary SHA-256 of a float64 training result is *not* portable across
+platforms, CPU architectures or math libraries. A last-bit difference in
+the floating-point arithmetic changes the bytes, and therefore the hash,
+even when every scientific value agrees. The synthetic IRT demo therefore
+has a numerical reference
+(`tests/fixtures/synthetic_irt_reference/reference_v0_3_0.json`) generated
+from the accepted Windows reference run of the unchanged baseline
+implementation. Its generation verified that run against the recorded
+historical checkpoint and VALID trace hashes.
+
+The historical hashes (`ecebe0e8...` for the checkpoint, `2e765d66...` for
+the VALID trace) remain recorded as **platform-specific observations** of
+the reference environment (Windows x86-64, numpy 2.2.6). Tests that assert
+them run only in that environment and skip elsewhere.
+
+The approved numerical tolerance for this synthetic float64 IRT
+qualification is:
+
+```text
+atol = 1e-12, rtol = 1e-12
+```
+
+This tolerance applies to **this specific synthetic IRT qualification
+only**. It is not a universal claim about every model or workload. The
+neural families, for example, involve torch and a different execution
+path, and they are not covered by it. A difference above the tolerance
+fails closed; it is not accepted by widening the tolerance.
+
+## 7. NumPy / pyarrow ABI compatibility
 
 `numpy 2.2.6` and `pyarrow 25.0.1` were installed and exercised together
 in the primary development environment and in a freshly created isolated
@@ -161,7 +200,7 @@ platforms, PyArrow versions, or Parquet format settings. KC-Learner's
 dataset identity is a logical hash and is explicitly not a hash of Parquet
 bytes, so this is by design rather than a gap.
 
-## 7. Clean-environment reproduction status
+## 8. Clean-environment reproduction status
 
 | Check | Status |
 | --- | --- |
@@ -178,7 +217,7 @@ bytes, so this is by design rather than a gap.
 The exact commands and their outputs are recorded in the WP1
 implementation report and in the WP1 evidence directory.
 
-## 8. Stale editable metadata
+## 9. Stale editable metadata
 
 The primary development environment carried stale distribution metadata:
 
@@ -206,7 +245,7 @@ The existing installation in the primary development environment was
 **not** modified as part of this work package. The refresh behavior was
 verified in an isolated environment instead.
 
-## 9. Reproducing the validation
+## 10. Reproducing the validation
 
 ```bash
 # 1. Build the public copy and the archives.

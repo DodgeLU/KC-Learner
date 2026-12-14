@@ -17,20 +17,46 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import source_mode_support
+import numpy as np
 
+import source_mode_support
+from synthetic_irt_reference import (
+    ReferenceMismatch,
+    compare_checkpoint,
+    compare_metrics,
+    compare_predictions,
+    load_reference,
+)
+
+from kclearner.data.canonical_dataset import load_canonical_dataset
 from kclearner.examples.synthetic_irt_workflow import (
+    ADAPTER_SPEC,
     DEMO_HYPERPARAMETERS,
     DEMO_SUMMARY_NAME,
     main,
 )
-from kclearner.experiments.adapter_contract import config_hash
+from kclearner.experiments.adapter_contract import config_hash, load_adapter
+from kclearner.experiments.external_execution import _align_and_score, _rows_for_role
+from kclearner.models.state import read_native_state
+
+
+def _valid_predictions(result):
+    """Replay VALID from the TRAIN-only checkpoint and align the output."""
+
+    dataset = load_canonical_dataset(result.canonical_dir)
+    adapter = load_adapter(ADAPTER_SPEC, dict(result.valid_record["config"]))
+    adapter.load_state(result.checkpoint_path)
+    rows = _rows_for_role(dataset, "valid")
+    output = adapter.execute_phase(rows, phase="valid")
+    aligned, metrics = _align_and_score(rows, output)
+    return aligned, metrics
 
 
 def _run_cli(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -481,16 +507,132 @@ class DemoHyperparameterTests(unittest.TestCase):
             )
 
             result = run_synthetic_irt_formal(tmp)
-        # The checkpoint and the VALID trace must match the WP2.4A run,
-        # which used the implicit bundled defaults.
+            state = read_native_state(result.checkpoint_path)
+            aligned, metrics = _valid_predictions(result)
+        # The decoded scientific state and the VALID trace must agree with
+        # the WP2.4A reference run, which used the implicit bundled
+        # defaults. The comparison is numerical: the binary hash of a
+        # float64 training result is not portable across platforms.
+        reference = load_reference()
+        compare_checkpoint(reference["checkpoint"], state)
+        compare_predictions(
+            reference["valid"]["predictions"], aligned, where="valid"
+        )
+        compare_metrics(reference["valid"]["metrics"], metrics, where="valid.metrics")
+
+    def test_the_historical_hashes_are_reproduced_in_the_reference_environment(
+        self,
+    ) -> None:
+        """The historical binary hashes are scoped to their own environment.
+
+        They were recorded on Windows x86-64 with the reference numpy. On a
+        different platform the binary checkpoint differs even when the
+        decoded state agrees within the approved tolerance, so this test
+        runs only in the reference environment and skips elsewhere.
+        """
+
+        reference = load_reference()
+        provenance = reference["provenance"]
+        if (
+            platform.system() != "Windows"
+            or platform.machine() != "AMD64"
+            or np.__version__ != provenance["numpy"]
+        ):
+            # The reason must not name a dependency: the CI skip guard treats
+            # a skip reason that mentions one as a missing-dependency skip.
+            self.skipTest(
+                "historical binary hashes are only reproducible in the "
+                "recorded reference environment (Windows AMD64 with the "
+                f"reference dependency set, {provenance['numpy']}); this is "
+                f"{platform.system()} {platform.machine()} with {np.__version__}"
+            )
+        with TemporaryDirectory() as tmp:
+            from kclearner.examples.synthetic_irt_workflow import (
+                run_synthetic_irt_formal,
+            )
+
+            result = run_synthetic_irt_formal(tmp)
         self.assertEqual(
-            result.checkpoint_sha256,
-            "ecebe0e81c7a13b716d0da089a36658abf1076c21c852d2ce6c8757653bd5081",
+            result.checkpoint_sha256, provenance["historical_checkpoint_sha256"]
         )
         self.assertEqual(
-            result.valid_trace_hash,
-            "2e765d665620bdc76bd5a71750097cf997b95ed2a6de31c69a1e97c08a99137e",
+            result.valid_trace_hash, provenance["historical_valid_trace_hash"]
         )
+        self.assertEqual(result.config_hash, provenance["historical_config_hash"])
+
+    def test_a_checkpoint_beyond_the_tolerance_is_rejected(self) -> None:
+        """A scientific state difference above the tolerance fails closed."""
+
+        with TemporaryDirectory() as tmp:
+            from kclearner.examples.synthetic_irt_workflow import (
+                run_synthetic_irt_formal,
+            )
+
+            result = run_synthetic_irt_formal(tmp)
+            state = read_native_state(result.checkpoint_path)
+        reference = load_reference()
+        perturbed = dict(state)
+        theta = list(state["theta"])
+        theta[0] = theta[0] + 1e-9
+        perturbed["theta"] = theta
+        with self.assertRaises(ReferenceMismatch):
+            compare_checkpoint(reference["checkpoint"], perturbed)
+        # A perturbation inside the tolerance is still accepted.
+        theta[0] = list(state["theta"])[0] + 1e-13
+        perturbed["theta"] = theta
+        compare_checkpoint(reference["checkpoint"], perturbed)
+
+    def test_a_prediction_beyond_the_tolerance_is_rejected(self) -> None:
+        """A prediction difference above the tolerance fails closed."""
+
+        with TemporaryDirectory() as tmp:
+            from kclearner.examples.synthetic_irt_workflow import (
+                run_synthetic_irt_formal,
+            )
+
+            result = run_synthetic_irt_formal(tmp)
+            aligned, _metrics = _valid_predictions(result)
+        reference = load_reference()
+        perturbed = [dict(row) for row in aligned]
+        perturbed[3]["probability"] += 1e-9
+        with self.assertRaises(ReferenceMismatch):
+            compare_predictions(
+                reference["valid"]["predictions"], perturbed, where="valid"
+            )
+
+    def test_a_reordered_prediction_trace_is_rejected(self) -> None:
+        """Row identity and execution order are compared exactly."""
+
+        with TemporaryDirectory() as tmp:
+            from kclearner.examples.synthetic_irt_workflow import (
+                run_synthetic_irt_formal,
+            )
+
+            result = run_synthetic_irt_formal(tmp)
+            aligned, _metrics = _valid_predictions(result)
+        reference = load_reference()
+        reordered = list(aligned)
+        reordered[0], reordered[1] = reordered[1], reordered[0]
+        with self.assertRaises(ReferenceMismatch):
+            compare_predictions(
+                reference["valid"]["predictions"], reordered, where="valid"
+            )
+
+    def test_a_non_finite_prediction_is_rejected(self) -> None:
+        with TemporaryDirectory() as tmp:
+            from kclearner.examples.synthetic_irt_workflow import (
+                run_synthetic_irt_formal,
+            )
+
+            result = run_synthetic_irt_formal(tmp)
+            aligned, _metrics = _valid_predictions(result)
+        reference = load_reference()
+        perturbed = [dict(row) for row in aligned]
+        perturbed[0]["probability"] = float("nan")
+        with self.assertRaises(ReferenceMismatch):
+            compare_predictions(
+                reference["valid"]["predictions"], perturbed, where="valid"
+            )
 
 
 class DemoOutputDirectoryTests(unittest.TestCase):
@@ -697,6 +839,37 @@ class DemoAuthorizedTestAccessTests(unittest.TestCase):
         checkpoint = self.output_dir / self.summary["artifacts"]["checkpoint"]
         digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
         self.assertEqual(digest, self.summary["checkpoint_sha256"])
+
+    def test_the_numerical_state_and_predictions_match_the_reference(self) -> None:
+        """The authorized run agrees with the reference numerically.
+
+        The checkpoint hash is not compared here: it is a platform-specific
+        binary observation. The decoded state and the metrics are compared
+        with the approved ``atol=1e-12, rtol=1e-12``.
+        """
+
+        reference = load_reference()
+        checkpoint = self.output_dir / self.summary["artifacts"]["checkpoint"]
+        compare_checkpoint(reference["checkpoint"], read_native_state(checkpoint))
+        compare_metrics(
+            reference["valid"]["metrics"],
+            self.summary["valid_metrics"],
+            where="valid.metrics",
+        )
+        compare_metrics(
+            reference["test"]["metrics"],
+            self.summary["test_metrics"],
+            where="test.metrics",
+        )
+        run_dir = self.output_dir / self.summary["artifacts"]["run_dir"]
+        test_result = json.loads(
+            (run_dir / "external_test_result.json").read_text(encoding="utf-8")
+        )
+        compare_metrics(
+            reference["test"]["metrics"],
+            test_result["metrics"],
+            where="test_result.metrics",
+        )
 
     def test_the_valid_and_test_metrics_are_the_expected_ones(self) -> None:
         self.assertAlmostEqual(
